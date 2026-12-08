@@ -229,6 +229,88 @@ html[data-theme="dark"] {
 .sp-light-name { font-size: 13px; font-weight: 600; color: var(--sp-ink-2); }
 .sp-light-topic { font-size: 12px; line-height: 18px; color: var(--sp-ink-3); }
 
+/* ---------- اللي فات ---------- */
+.sp-late { display: flex; flex-direction: column; gap: 10px; }
+.sp-late-top {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--sp-teal);
+    border-radius: 12px;
+    background: var(--sp-raised);
+    font-size: 13px;
+    line-height: 22px;
+}
+.sp-late-top b { font-size: 15px; font-weight: 600; }
+.sp-late-top span { color: var(--sp-ink-2); }
+.sp-late-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--sp-hairline);
+    border-radius: 14px;
+}
+.sp-late-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.sp-late-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 9px;
+    background: var(--sp-muted);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.sp-late-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.sp-late-subjects { font-size: 14px; font-weight: 600; }
+.sp-late-date { font-size: 12px; color: var(--sp-ink-3); }
+.sp-late-items { display: flex; flex-direction: column; gap: 8px; }
+.sp-late-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px dashed var(--sp-hairline);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.sp-late-item[aria-pressed="true"] { border-style: solid; border-color: var(--sp-teal); background: var(--sp-muted); }
+.sp-late-item[aria-pressed="true"] .sp-box { background: var(--sp-teal); border-color: var(--sp-teal); }
+.sp-late-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-late-label { font-size: 14px; font-weight: 600; }
+.sp-late-topic { font-size: 12px; line-height: 18px; color: var(--sp-ink-3); }
+.sp-late-tag {
+    margin-inline-start: auto;
+    flex: none;
+    padding: 2px 8px;
+    border: 1px solid var(--sp-teal);
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--sp-teal);
+}
+
 /* ---------- التايمر ---------- */
 .sp-timer {
     display: flex;
@@ -390,6 +472,8 @@ html[data-theme="dark"] {
 /* ---------- لمحة الوصول ---------- */
 .sp-part:focus-visible,
 .sp-light:focus-visible,
+.sp-late-item:focus-visible,
+.sp-late-head:focus-visible,
 .sp-day-head:focus-visible,
 .sp-clock-row:focus-visible {
     outline: 2px solid var(--sp-teal);
@@ -448,6 +532,11 @@ html[data-theme="dark"] {
     <section class="sp-group" aria-labelledby="g-today">
         <div class="sp-group-head"><p class="sp-label">أرقام النهاردة</p><h2 class="sp-heading" id="g-today">مذاكرة اليوم</h2></div>
         <div id="today"></div>
+    </section>
+
+    <section class="sp-group" aria-labelledby="g-late">
+        <div class="sp-group-head"><p class="sp-label">اللي فات</p><h2 class="sp-heading" id="g-late">اللي ما خلصش اتحوّل للنهاردة</h2></div>
+        <div id="carryover"></div>
     </section>
 
     <section class="sp-group" aria-labelledby="g-timer">
@@ -655,6 +744,7 @@ function defaults() {
         acc: {},
         notes: {},
         cycles: { date: todayISO(), n: 0, focus: 0, brk: 0 },
+        rollover: true,
         timer: { mode: 'study', running: false, endsAt: 0, remain: 50 * 60000, studyMin: 50, breakMs: breakMinutes(50) * 60000 }
     };
 }
@@ -674,6 +764,7 @@ function normalize(raw) {
     merged.acc = (raw && raw.acc) || {};
     merged.notes = (raw && raw.notes) || {};
     merged.cycles = Object.assign({}, base.cycles, raw && raw.cycles);
+    merged.rollover = raw && typeof raw.rollover === 'boolean' ? raw.rollover : true;
     merged.timer = Object.assign({}, base.timer, raw && raw.timer);
     if (!merged.timer.studyMin) merged.timer.studyMin = merged.len || 50;
     return withToday(merged);
@@ -696,6 +787,7 @@ let confirmReset = false;
 let flash = '';
 let flashTimer = null;
 const openDays = {};
+const openLate = {};
 
 function save() {
     try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (error) { /* ignore */ }
@@ -729,6 +821,81 @@ function dayTicks(day) {
         LIGHT.filter(function (side) { return isDone(tickKey(day.d, side)); }).length;
 }
 
+/* ---------- اللي ما خلصش بيتحوّل لليوم اللي بعده ---------- */
+function carryoverItems() {
+    if (!state.rollover) return [];
+    const today = todayDay();
+    const items = [];
+    DAYS.forEach(function (day) {
+        if (day.d >= today) return;
+        const slots = slotsFor(day);
+        ['as', 'ah', 'bs', 'bh'].forEach(function (suffix) {
+            if (isDone(tickKey(day.d, suffix))) return;
+            const side = suffix.charAt(0);
+            const part = suffix.charAt(1);
+            const slot = slots.filter(function (item) { return item.kind === 'study' && item.side === side && item.part === part; })[0];
+            items.push({
+                day: day,
+                key: tickKey(day.d, suffix),
+                label: PART_LABEL[part] + ' · ' + PART_WORD[part] + ' · ' + day[side][0],
+                topic: day[side][1],
+                time: slot ? fmtClock(slot.start) + ' إلى ' + fmtClock(slot.end) : '',
+                minutes: PART_MINUTES[part]
+            });
+        });
+        LIGHT.forEach(function (side) {
+            if (isDone(tickKey(day.d, side))) return;
+            items.push({ day: day, key: tickKey(day.d, side), label: day[side][0], topic: day[side][1], time: '', minutes: 0 });
+        });
+    });
+    return items;
+}
+
+function renderCarryover() {
+    const node = $('carryover');
+    if (!node) return;
+    if (!state.rollover) {
+        node.innerHTML = '<div class="sp-callout"><b>التحويل مقفول</b><span>من الإعدادات تحت. كل يوم بيفضل في يومه، ومفيش حاجة بتتنقل.</span></div>';
+        return;
+    }
+    const items = carryoverItems();
+    if (!items.length) {
+        node.innerHTML = '<div class="sp-callout"><b>مفيش حاجة متأخرة</b><span>كل اللي فات خلص في يومه. وأي جزء ما تعلّميش عليه في يومه، هيتحوّل لوحده هنا تاني يوم.</span></div>';
+        return;
+    }
+    const groups = [];
+    items.forEach(function (item) {
+        let group = groups.filter(function (entry) { return entry.day.d === item.day.d; })[0];
+        if (!group) { group = { day: item.day, items: [] }; groups.push(group); }
+        group.items.push(item);
+    });
+    const minutes = items.reduce(function (sum, item) { return sum + item.minutes; }, 0);
+    const autoOpen = items.length <= 21;
+    const groupsHtml = groups.map(function (group) {
+        const open = openLate[group.day.d] === undefined ? autoOpen : openLate[group.day.d] === 1;
+        const rows = group.items.map(function (item) {
+            return '<button type="button" class="sp-late-item" aria-pressed="false" data-act="tick" data-key="' + item.key + '">' +
+                '<span class="sp-box" aria-hidden="true"></span>' +
+                '<span class="sp-late-body"><span class="sp-late-label">' + esc(item.label) + '</span>' +
+                '<span class="sp-late-topic">' + esc(item.topic) + (item.time ? ' · ' + item.time : '') + '</span></span></button>';
+        }).join('');
+        return '<div class="sp-late-group">' +
+            '<button type="button" class="sp-late-head" aria-expanded="' + open + '" data-act="open-late" data-day="' + group.day.d + '">' +
+            '<span class="sp-late-num">' + group.day.d + '</span>' +
+            '<span class="sp-late-meta"><span class="sp-late-subjects">' + esc(group.day.a[0]) + ' + ' + esc(group.day.b[0]) + '</span>' +
+            '<span class="sp-late-date">' + fmtDate(dayDate(state.start, group.day.d)) + ' · ' + group.items.length + ' حاجة</span></span>' +
+            CHEV.replace('class="sp-chev"', 'class="sp-chev' + (open ? ' is-open' : '') + '"') +
+            '</button>' +
+            (open ? '<div class="sp-late-items">' + rows + '</div>' : '') + '</div>';
+    }).join('');
+    node.innerHTML = '<div class="sp-late">' +
+        '<div class="sp-late-top"><b>' + items.length + ' حاجة من أيام فاتت اتحوّلت للنهاردة</b>' +
+        '<span>الجزء اللي ما بتعلّميش عليه في يومه بييجي هنا لوحده تاني يوم، ويفضل مستني لحد ما تعلّمي عليه' +
+        (minutes ? ' · حوالي ' + fmtDuration(minutes) + ' مذاكرة' : '') +
+        '. والتعلّم هنا بيحسب على اليوم الأصلي، يعني بيظهر متعلم في يومه كمان.</span></div>' +
+        groupsHtml + '</div>';
+}
+
 /* ---------- الأقسام ---------- */
 function renderHero() {
     const index = dayIndex(state.start);
@@ -736,8 +903,9 @@ function renderHero() {
     const doneCount = Object.keys(state.done).length;
     const pct = Math.round((doneCount / TICK_TOTAL) * 100);
     const finished = DAYS.filter(dayFinished).length;
+    const late = carryoverItems().length;
     const head = index < 1 ? 'الخطة بتبدأ ' + fmtDate(dayDate(state.start, 1))
-        : index > TOTAL ? 'خلصت الـ' + TOTAL + ' يوم'
+        : index > TOTAL ? (late ? 'الخطة خلص وقتها · فاضل ' + (TICK_TOTAL - doneCount) + ' جزء' : 'خلصت الـ' + TOTAL + ' يوم')
         : 'النهاردة يوم ' + today + ' من ' + TOTAL;
     const dots = DAYS.map(function (day) {
         return '<i class="' + (dayFinished(day) ? 'on' : '') + (day.d === today ? ' now' : '') + '"></i>';
@@ -748,13 +916,14 @@ function renderHero() {
             '<div class="sp-hero-meta">' +
                 '<p class="sp-hero-day">' + head + '</p>' +
                 '<p class="sp-hero-date">' + fmtDate(dayDate(state.start, today)) + ' · ' + doneCount + ' من ' + TICK_TOTAL + ' جزء</p>' +
-                '<div class="sp-pills"><span class="sp-pill">فاضل ' + (TOTAL - finished) + ' يوم</span><span class="sp-pill">' + finished + ' يوم خلصوا</span></div>' +
+                '<div class="sp-pills"><span class="sp-pill">فاضل ' + (TOTAL - finished) + ' يوم</span><span class="sp-pill">' + finished + ' يوم خلصوا</span>' +
+                (late ? '<span class="sp-pill">' + late + ' متأخر</span>' : '') + '</div>' +
             '</div>' +
             '<div class="sp-dots-wrap"><span class="sp-dots-label">أيام الخطة</span><div class="sp-days-dots" aria-hidden="true">' + dots + '</div></div>' +
         '</div>';
 }
 
-function subjectBlock(day, side) {
+function subjectBlock(day, side, past) {
     const subject = day[side][0];
     const topic = day[side][1];
     const color = SUBJECT_COLOR[subject] || 'var(--sp-teal)';
@@ -762,11 +931,12 @@ function subjectBlock(day, side) {
     const parts = ['s', 'h'].map(function (part) {
         const key = tickKey(day.d, side + part);
         const on = isDone(key);
+        const moved = past && !on && state.rollover;
         const slot = slots.filter(function (item) { return item.kind === 'study' && item.side === side && item.part === part; })[0];
         return '<button type="button" class="sp-part" aria-pressed="' + on + '" data-act="tick" data-key="' + key + '">' +
             '<span class="sp-box" aria-hidden="true">' + (on ? CHECK : '') + '</span>' +
             '<span class="sp-part-main"><span class="sp-part-label">' + PART_LABEL[part] + ' · ' + PART_WORD[part] + '</span>' +
-            (slot ? '<span class="sp-part-time">' + fmtClock(slot.start) + ' إلى ' + fmtClock(slot.end) + '</span>' : '') +
+            (slot ? '<span class="sp-part-time">' + fmtClock(slot.start) + ' إلى ' + fmtClock(slot.end) + (moved ? ' · اتحوّل للنهاردة' : '') + '</span>' : '') +
             '</span></button>';
     }).join('');
     return '<div class="sp-block" style="--sp-c:' + color + '">' +
@@ -775,20 +945,23 @@ function subjectBlock(day, side) {
         '<div class="sp-parts">' + parts + '</div></div>';
 }
 
-function lightRow(day, side) {
+function lightRow(day, side, past) {
     const key = tickKey(day.d, side);
     const on = isDone(key);
     return '<button type="button" class="sp-light" aria-pressed="' + on + '" data-act="tick" data-key="' + key + '">' +
         '<span class="sp-box" aria-hidden="true">' + (on ? CHECK : '') + '</span>' +
         '<span class="sp-light-body"><span class="sp-light-name">' + esc(day[side][0]) + '</span>' +
-        '<span class="sp-light-topic">' + esc(day[side][1]) + '</span></span></button>';
+        '<span class="sp-light-topic">' + esc(day[side][1]) + '</span></span>' +
+        (past && !on && state.rollover ? '<span class="sp-late-tag">متأخر</span>' : '') + '</button>';
 }
 
 function renderToday() {
     const today = todayDay();
     const day = DAYS[today - 1];
     const ticks = dayTicks(day);
-    const hint = ticks === 0 ? 'لسه ما بدأتي' : ticks === 7 ? 'خلصتي يوم ' + today + ' كله' : ticks + ' من 7 خلصوا';
+    const lateCount = carryoverItems().length;
+    const hint = (ticks === 0 ? 'لسه ما بدأتي' : ticks === 7 ? 'خلصتي يوم ' + today + ' كله' : ticks + ' من 7 خلصوا') +
+        (lateCount ? ' · وفي ' + lateCount + ' حاجة من أيام فاتت مستنياكي تحت' : '');
     $('today').innerHTML =
         '<div class="sp-stats">' +
             '<div class="sp-stat"><b>' + state.cycles.n + '</b><span>دورة النهاردة</span></div>' +
@@ -880,7 +1053,9 @@ function renderClock() {
             '<span class="sp-clock-time">' + fmtClock(slot.start) + ' إلى ' + fmtClock(slot.end) + '</span></button>';
     }).join('');
     const last = slots[slots.length - 1];
-    $('clock').innerHTML = '<div class="sp-clock">' + rows + '</div>' +
+    const lateCount = carryoverItems().length;
+    const lateNote = lateCount ? '<p class="sp-caption">وفي ' + lateCount + ' حاجة متأخرة من أيام فاتت، شوفيها في قسم «اللي ما خلصش» فوق.</p>' : '';
+    $('clock').innerHTML = '<div class="sp-clock">' + rows + '</div>' + lateNote +
         '<p class="sp-caption">تبدأ ' + fmtClock(parseClock(state.time)) + ' وتخلص ' + fmtClock(last.end) + ' · مذاكرة ' + fmtDuration(300) + ' · بريك ' + fmtDuration(breaks) + '. البريك اللي بعد الدورة الرابعة بيبقى ضعف، يعني ' + fmtDuration(longBreakMinutes(60)) + ' بعد آخر بلوك.</p>';
 }
 
@@ -898,12 +1073,13 @@ function renderDays() {
         const study = slots.filter(function (slot) { return slot.kind === 'study'; });
         const last = slots[slots.length - 1];
         const open = openDays[day.d] === 1;
+        const past = day.d < today;
         const dots = study.map(function (slot) {
             return '<i class="' + (isDone(tickKey(day.d, slot.side + slot.part)) ? 'on' : '') + '"></i>';
         }).join('');
         const body = open ? '<div class="sp-day-body">' +
-            subjectBlock(day, 'a') + subjectBlock(day, 'b') +
-            '<div class="sp-lights">' + LIGHT.map(function (side) { return lightRow(day, side); }).join('') + '</div>' +
+            subjectBlock(day, 'a', past) + subjectBlock(day, 'b', past) +
+            '<div class="sp-lights">' + LIGHT.map(function (side) { return lightRow(day, side, past); }).join('') + '</div>' +
             '<textarea class="sp-note" rows="2" maxlength="240" data-note="' + day.d + '" placeholder="ملاحظات على اليوم ده (اختياري)">' + esc(state.notes[day.d] || '') + '</textarea>' +
             '<p class="sp-caption">' + dayTicks(day) + ' من 7 خلصوا · مذاكرة ' + fmtDuration(300) + ' · بريك ' +
                 fmtDuration(slots.filter(function (slot) { return slot.kind === 'break'; }).reduce(function (sum, slot) { return sum + slot.minutes; }, 0)) +
@@ -913,6 +1089,7 @@ function renderDays() {
                 '<span class="sp-day-num">' + day.d + '</span>' +
                 '<span class="sp-day-meta"><span class="sp-day-subjects">' + esc(day.a[0]) + ' + ' + esc(day.b[0]) + '</span>' +
                 '<span class="sp-day-range">' + fmtClock(slots[0].start) + ' إلى ' + fmtClock(last.end) + '</span></span>' +
+                (past && !dayFinished(day) ? '<span class="sp-late-tag">متأخر</span>' : '') +
                 '<span class="sp-day-dots" aria-hidden="true">' + dots + '</span>' +
                 CHEV.replace('class="sp-chev"', 'class="sp-chev' + (open ? ' is-open' : '') + '"') +
             '</button>' + body + '</div>';
@@ -980,13 +1157,15 @@ function renderSettings() {
             '<label class="sp-field"><span>وقت بداية المذاكرة كل يوم</span><input class="sp-input" type="time" id="startTime" value="' + state.time + '"></label>' +
         '</div>' +
         timerChips('شكل الصفحة', [{ value: 'dark', label: 'غامق' }, { value: 'light', label: 'فاتح' }], state.theme, 'set-theme') +
-        '<p class="sp-caption">الخطة بتحسب «النهاردة» من تاريخ البداية، ومواعيد كل يوم بتتحرك مع وقت البداية.</p>' +
+        timerChips('اللي ما يخلصش في يومه', [{ value: 'on', label: 'يتحوّل لليوم اللي بعده' }, { value: 'off', label: 'يفضل في يومه' }], state.rollover ? 'on' : 'off', 'set-rollover') +
+        '<p class="sp-caption">الخطة بتحسب «النهاردة» من تاريخ البداية، ومواعيد كل يوم بتتحرك مع وقت البداية. والجزء اللي ما يتعلّمش عليه في يومه بيتحوّل لوحده لليوم اللي بعده ويفضل مستني لحد ما تعلّمي عليه.</p>' +
         reset;
 }
 
 function renderAll() {
     renderHero();
     renderToday();
+    renderCarryover();
     renderTimer();
     renderClock();
     renderDays();
@@ -1019,6 +1198,7 @@ function toggleTick(key) {
     save();
     renderHero();
     renderToday();
+    renderCarryover();
     renderClock();
     renderDays();
     renderProgress();
@@ -1158,6 +1338,11 @@ document.addEventListener('click', function (event) {
     const act = node.getAttribute('data-act');
     const value = node.getAttribute('data-value');
     if (act === 'tick') toggleTick(node.getAttribute('data-key'));
+    else if (act === 'open-late') {
+        const day = node.getAttribute('data-day');
+        openLate[day] = node.getAttribute('aria-expanded') === 'true' ? 0 : 1;
+        renderCarryover();
+    }
     else if (act === 'open') {
         const day = node.getAttribute('data-day');
         openDays[day] = openDays[day] === 1 ? 0 : 1;
@@ -1171,6 +1356,7 @@ document.addEventListener('click', function (event) {
     else if (act === 'timer-skip') skipPhase();
     else if (act === 'timer-reset') resetTimer();
     else if (act === 'set-theme') { state.theme = value; save(); applyTheme(); renderSettings(); }
+    else if (act === 'set-rollover') { state.rollover = value === 'on'; save(); renderAll(); }
     else if (act === 'reset-ask') { confirmReset = true; renderSettings(); }
     else if (act === 'reset-cancel') { confirmReset = false; renderSettings(); }
     else if (act === 'reset-do') resetProgress();
