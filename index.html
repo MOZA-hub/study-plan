@@ -438,6 +438,23 @@ html[data-theme="dark"] {
 .sp-bar-num { font-size: 12px; color: var(--sp-ink-3); font-variant-numeric: tabular-nums; }
 .sp-bar { height: 8px; border-radius: 999px; background: var(--sp-muted); overflow: hidden; }
 .sp-bar i { display: block; height: 100%; border-radius: 999px; background: var(--sp-c, var(--sp-teal)); transition: width 0.25s ease; }
+/* ---------- مراجعة سريعة ---------- */
+.sp-review { display: flex; flex-direction: column; gap: 10px; }
+.sp-review-block {
+    padding: 14px;
+    border: 1px solid var(--sp-hairline);
+    border-radius: 14px;
+    background: var(--sp-background-1);
+}
+.sp-review-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sp-review-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 20px; }
+.sp-review-day { flex: none; min-width: 46px; padding-top: 1px; font-size: 11px; font-weight: 600; color: var(--sp-ink-3); font-variant-numeric: tabular-nums; }
+.sp-review-topic { color: var(--sp-ink-2); }
+.sp-review-mark { flex: none; margin-inline-start: auto; color: var(--sp-teal); font-weight: 700; }
+.sp-review-row.is-done .sp-review-topic { color: var(--sp-ink-3); text-decoration: line-through; text-decoration-color: var(--sp-hairline); }
+@media (min-width: 760px) {
+    .sp-review { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+}
 
 /* ---------- أمثلة البريك ---------- */
 .sp-examples { display: flex; flex-direction: column; gap: 8px; }
@@ -552,6 +569,11 @@ html[data-theme="dark"] {
     <section class="sp-group" aria-labelledby="g-days">
         <div class="sp-group-head"><p class="sp-label">20 يوم</p><h2 class="sp-heading" id="g-days">الخطة كلها</h2></div>
         <div id="days"></div>
+    </section>
+
+    <section class="sp-group" aria-labelledby="g-review">
+        <div class="sp-group-head"><p class="sp-label">المراجعة</p><h2 class="sp-heading" id="g-review">مراجعة سريعة</h2></div>
+        <div id="review"></div>
     </section>
 
     <section class="sp-group" aria-labelledby="g-progress">
@@ -1139,6 +1161,45 @@ function renderProgress() {
         '<div class="sp-callout"><b>محفوظ على الجهاز ده لوحده</b><span>التقدم بيتحفظ في المتصفح اللي بتفتحي بيه الخطة، ومش بيتزامن بين الأجهزة. لو فتحتيها من تليفون تاني، هتبدأ من الأول. وكمان مسح بيانات المتصفح بيمسح التقدم.</span></div>';
 }
 
+function reviewDone(day, side) {
+    if (LIGHT.indexOf(side) >= 0) return isDone(tickKey(day.d, side));
+    return isDone(tickKey(day.d, side + 's')) && isDone(tickKey(day.d, side + 'h'));
+}
+
+function renderReview() {
+    const node = $('review');
+    if (!node) return;
+    const order = [];
+    const groups = {};
+    DAYS.forEach(function (day) {
+        ['a', 'b', 'g', 'n', 'p'].forEach(function (side) {
+            const item = day[side];
+            if (!item) return;
+            if (!groups[item[0]]) { groups[item[0]] = []; order.push(item[0]); }
+            groups[item[0]].push({ day: day, side: side, topic: item[1] });
+        });
+    });
+    const ORDER = ['عربي', 'رياضيات', 'علوم', 'فلسفة', 'تاريخ', 'إنجليزي', 'ألماني', 'برمجة (نظري)', 'برمجة (عملي)'];
+    const sorted = ORDER.filter(function (name) { return groups[name]; }).concat(order.filter(function (name) { return ORDER.indexOf(name) < 0; }));
+    const blocks = sorted.map(function (name) {
+        const rows = groups[name];
+        const done = rows.filter(function (row) { return reviewDone(row.day, row.side); }).length;
+        const list = rows.map(function (row) {
+            const rowDone = reviewDone(row.day, row.side);
+            return '<li class="sp-review-row' + (rowDone ? ' is-done' : '') + '">' +
+                '<span class="sp-review-day">يوم ' + row.day.d + '</span>' +
+                '<span class="sp-review-topic">' + esc(row.topic) + '</span>' +
+                '<span class="sp-review-mark">' + (rowDone ? '\u2713' : '') + '</span></li>';
+        }).join('');
+        return '<div class="sp-review-block" style="--sp-c:' + (SUBJECT_COLOR[name] || 'var(--sp-teal)') + '">' +
+            '<div class="sp-block-head"><span class="sp-dot"></span><span class="sp-block-name">' + esc(name) + '</span>' +
+            '<span class="sp-block-total">' + done + ' من ' + rows.length + '</span></div>' +
+            '<ul class="sp-review-list">' + list + '</ul></div>';
+    }).join('');
+    node.innerHTML = '<div class="sp-review">' + blocks + '</div>' +
+        '<p class="sp-caption">كل موضوع في الخطة متجمّع بالمادة ومرتّب بأيامه. اللي بتعلّمي عليه في «الخطة كلها» بيتشطب هنا لوحده.</p>';
+}
+
 function renderExamples() {
     $('examples').innerHTML =
         '<p class="sp-intro">البريك = 20% من وقت المذاكرة، وأقل حاجة 3 دقايق وأكتر حاجة 20 دقيقة. وكل 4 دورات، البريك بيبقى ضعف البريك العادي.</p>' +
@@ -1169,6 +1230,7 @@ function renderAll() {
     renderTimer();
     renderClock();
     renderDays();
+    renderReview();
     renderProgress();
     renderExamples();
     renderSettings();
@@ -1201,6 +1263,7 @@ function toggleTick(key) {
     renderCarryover();
     renderClock();
     renderDays();
+    renderReview();
     renderProgress();
 }
 
