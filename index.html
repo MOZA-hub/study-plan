@@ -611,13 +611,13 @@ body{padding-bottom:0}
 </nav>
 
 <div class="wrap">
-
-  <section class="view on" id="v-overview">
     <div class="card rembanner" id="remBanner" hidden>
       <svg class="ic" viewBox="0 0 24 24"><path d="M6.2 9.2a5.8 5.8 0 0 1 11.6 0c0 3.8 1.2 5.4 1.9 6.3.3.4 0 1-.5 1H4.8c-.5 0-.8-.6-.5-1 .7-.9 1.9-2.5 1.9-6.3Z"/><path d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg>
       <div class="rtxt"><b>المذاكرة بتبدأ <span id="remAt">4:00 م</span></b><span id="remLeft">فاضل 30 دقيقة</span></div>
       <button class="iconbtn" id="remClose" aria-label="قفل التنبيه"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
+
+  <section class="view on" id="v-overview">
     <section class="card hero">
       <div class="heroimg"><img src="hero.jpg" alt="مكتب مذاكرة عليه كتب ودفتر ومصباح مضاء" width="1200" height="675" decoding="async"></div>
       <div class="hero-main">
@@ -903,9 +903,9 @@ const AR_M = ['يناير','فبراير','مارس','أبريل','مايو','ي
 const fmtDate = d => AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
 const fmtTime = d => { let h=d.getHours(), m=d.getMinutes(); const ap=h<12?'ص':'م'; h=h%12||12; return h+':'+pad(m)+' '+ap; };
 
-function toast(msg){
+function toast(msg, ms){
   const t=$('#toast'); t.textContent=msg; t.classList.add('on');
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'), 2600);
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'), ms || 2600);
 }
 
 /* ---------- الرسم ---------- */
@@ -1252,7 +1252,7 @@ function updateTimerUI(){
   if(C.tog !== tog){ $('#fToggle').textContent = tog; C.tog = tog; }
   const p = PLAN[clampDay(todayIndex())-1]; const sel = SELS[S.tsel||0];
   $('#fSubj').textContent = p[sel.side][0] + ' · ' + (sel.part==='s'?'شرح':'حل') + ' · ' + p[sel.side][1];
-  document.title = T.running ? (mmss(left)+' · '+(T.mode==='study'?'مذاكرة':'بريك')) : 'خطة المذاكرة · 20 يوم';
+  document.title = TITLE_ALERT ? TITLE_ALERT : (T.running ? (mmss(left)+' · '+(T.mode==='study'?'مذاكرة':'بريك')) : 'خطة المذاكرة · 20 يوم');
   const tn = document.querySelector('#nav .navbtn[data-go="timer"]'); if(tn) tn.classList.toggle('run', T.running);
 }
 
@@ -1463,7 +1463,9 @@ document.querySelectorAll('#filters .fbtn').forEach(b=>b.classList.toggle('on', 
 renderAll();
 go((location.hash||'').replace('#/',''), true);
 /* ---------- تنبيه قبل المذاكرة ---------- */
+var TITLE_ALERT = '';
 const REM_MIN = 30;
+const PAGE_TITLE = document.title;
 let bannerClosed = false;
 function startAtToday(){
   const parts = String(S.time||'16:00').split(':');
@@ -1471,22 +1473,94 @@ function startAtToday(){
 }
 function fmtClock(d){ let h=d.getHours(); const m=pad(d.getMinutes()); const ap=h<12?'ص':'م'; let hh=h%12; if(hh===0) hh=12; return hh+':'+m+' '+ap; }
 function remWindow(){ const st=startAtToday(); const from=new Date(st.getTime()-REM_MIN*60000); const now=new Date(); return {st, from, inWin: now>=from && now<st}; }
-function paintBell(){ const b=$('#bellBtn'); if(!b) return; b.classList.toggle('on', !!S.remind); b.setAttribute('aria-pressed', S.remind?'true':'false'); }
-function notifyPre(){
-  const w = remWindow();
-  const title = 'فاضل 30 دقيقة على المذاكرة';
-  const body = 'المذاكرة بتبدأ ' + fmtClock(w.st) + ' · ' + (($('#heroDay')||{}).textContent||'');
+function bellApi(){
   try{
-    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', tag:'study-rem', dir:'rtl', lang:'ar', data:{url:'./'}}))
-      .catch(()=>{ try{ new Notification(title, {body, dir:'rtl'}); }catch(e){} });
-  }catch(e){ try{ new Notification(title, {body, dir:'rtl'}); }catch(_){} }
+    if(typeof window.Notification === 'undefined') return 'none';
+    if(typeof Notification.requestPermission !== 'function') return 'none';
+    return Notification.permission || 'default';
+  }catch(e){ return 'none'; }
+}
+function bellMode(){ return S.bellMode === 'notify' ? 'notify' : 'page'; }
+function paintBell(){
+  const b = $('#bellBtn'); if(!b) return;
+  b.classList.toggle('on', !!S.remind);
+  b.setAttribute('aria-pressed', S.remind ? 'true' : 'false');
+  b.title = S.remind ? 'التنبيه شغال — 30 دقيقة قبل المذاكرة' : 'تنبيه قبل المذاكرة — دوسي عشان تشغليه';
+  const note = $('#remNote');
+  if(note){
+    const api = bellApi();
+    if(!S.remind){
+      note.textContent = 'جرس التنبيه فوق بيوصلك 30 دقيقة قبل ميعاد المذاكرة. دوسي عليه عشان تشغليه، وهقولك على طول إذا كان المتصفح سامح بالإشعارات ولا لأ.';
+    } else if(api === 'granted' && bellMode() === 'notify'){
+      note.textContent = 'التنبيه شغال: هيوصلك إشعار 30 دقيقة قبل المذاكرة، والصفحة مفتوحة أو التطبيق في الخلفية. لو قفلتي التطبيق خالص مش هيوصلك.';
+    } else {
+      note.textContent = 'التنبيه شغال جوه الصفحة: هتشوفي تنبيه 30 دقيقة قبل المذاكرة وانت فاتحة الصفحة أو التطبيق، وعنوان التاب هيلمع كمان. عشان يوصلك والتطبيق مقفول: اسمحي بالإشعارات من إعدادات الموقع، ولو على الآيفون ضيفي الصفحة على الشاشة الرئيسية.';
+    }
+  }
+}
+function legacyNotify(title, body){
+  try{ new Notification(title, {body, icon:'icon-192.png', badge:'icon-192.png', tag:'study-rem', dir:'rtl', lang:'ar'}); return true; }
+  catch(e){ return false; }
+}
+function showRemNote(title, body){
+  const opts = {body, icon:'icon-192.png', badge:'icon-192.png', tag:'study-rem', renotify:true, dir:'rtl', lang:'ar', data:{url:'./'}};
+  if(!('serviceWorker' in navigator) || !navigator.serviceWorker.ready) return Promise.resolve(legacyNotify(title, body));
+  return Promise.race([
+    navigator.serviceWorker.ready.then(reg=>{
+      if(!reg || typeof reg.showNotification !== 'function') throw new Error('no sw show');
+      return reg.showNotification(title, opts).then(()=>true);
+    }),
+    new Promise((_, rej)=>setTimeout(()=>rej(new Error('sw timeout')), 4000))
+  ]).catch(()=>legacyNotify(title, body));
+}
+function askPermission(){
+  return new Promise(resolve=>{
+    let settled = false;
+    const done = v => { if(!settled){ settled = true; resolve(v); } };
+    try{
+      const r = Notification.requestPermission(done);
+      if(r && typeof r.then === 'function') r.then(done).catch(()=>done('denied'));
+    }catch(e){ done('error'); }
+  });
+}
+function bellOn(mode, msg){
+  S.remind = true; S.bellMode = mode; save(); paintBell();
+  if(mode === 'notify') showRemNote('التنبيه شغال', 'هوصلك إشعار 30 دقيقة قبل ميعاد المذاكرة.');
+  remTick();
+  toast(msg, 8000);
+}
+function toggleBell(){
+  if(S.remind){
+    S.remind = false; S.remindDay = ''; TITLE_ALERT = ''; save(); paintBell(); remTick();
+    if(!T.running) document.title = PAGE_TITLE;
+    toast('تنبيه المذاكرة اتقفل');
+    return;
+  }
+  const api = bellApi();
+  if(api === 'granted'){ bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 30 دقيقة قبل المذاكرة'); return; }
+  if(api === 'none'){
+    bellOn('page', 'المتصفح ده مش بيدعم الإشعارات، فهفكرك وانت فاتحة الصفحة. عشان يوصلك والتطبيق مقفول: افتحي اللينك في كروم أو سفاري، ولو على الآيفون ضيفي الصفحة على الشاشة الرئيسية.');
+    return;
+  }
+  if(api === 'denied'){
+    bellOn('page', 'المتصفح رافض إشعارات الموقع، فهفكرك وانت فاتحة الصفحة وعنوان التاب هيلمع. عشان ترجعي تشغليها: في كروم دوسي على ⋮ ← إعدادات المواقع ← الإشعارات، ولو الصفحة متثبتة على الشاشة الرئيسية شوفي إعدادات التطبيق.');
+    return;
+  }
+  toast('بنسأل المتصفح يسمح بالإشعارات… اختاري «السماح»', 6000);
+  askPermission().then(p=>{
+    if(p === 'granted') bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 30 دقيقة قبل المذاكرة');
+    else if(p === 'denied') bellOn('page', 'الإشعارات مرفوضة، فهفكرك وانت فاتحة الصفحة. لو عايزة إشعار والتطبيق مقفول، اسمحي بيها من إعدادات الموقع.');
+    else if(p === 'default') toast('لسه مستنية موافقتك على الإشعارات. بعد ما تسمحي، دوسي على الجرس تاني.', 8000);
+    else bellOn('page', 'مش قادر أشغّل الإشعارات في المتصفح ده، فهفكرك وانت فاتحة الصفحة.');
+  });
 }
 function remTick(){
   paintBell();
   const w = remWindow();
+  const active = !!S.remind && w.inWin;
   const bn = $('#remBanner');
   if(bn){
-    const show = !!S.remind && w.inWin && !bannerClosed;
+    const show = active && !bannerClosed;
     bn.hidden = !show;
     if(show){
       const at = $('#remAt'), left = $('#remLeft');
@@ -1494,35 +1568,31 @@ function remTick(){
       if(left) left.textContent = 'فاضل ' + Math.max(1, Math.round((w.st - new Date())/60000)) + ' دقيقة';
     }
   }
-  if(S.remind && w.inWin && S.remindDay !== todayISO()){
-    S.remindDay = todayISO(); save();
-    if(typeof Notification !== 'undefined' && Notification.permission === 'granted') notifyPre();
+  if(active){
+    if(S.remindDay !== todayISO()){
+      S.remindDay = todayISO(); save();
+      const title = 'المذاكرة بعد نص ساعة';
+      const body = 'المذاكرة بتبدأ ' + fmtClock(w.st) + '. جاهزة؟';
+      if(bellApi() === 'granted' && bellMode() === 'notify') showRemNote(title, body);
+      toast('⏰ ' + title + ' — ' + body, 12000);
+      TITLE_ALERT = '⏰ المذاكرة بعد نص ساعة · ' + PAGE_TITLE;
+      document.title = TITLE_ALERT;
+    }
+  } else if(TITLE_ALERT){
+    TITLE_ALERT = '';
+    if(!T.running) document.title = PAGE_TITLE;
   }
 }
 function bindReminder(){
   const b = $('#bellBtn'); if(!b) return;
+  if(S.remind && !S.bellMode) S.bellMode = (bellApi() === 'granted') ? 'notify' : 'page';
   paintBell();
-  b.addEventListener('click', async () => {
-    if(S.remind){
-      S.remind = false; S.remindDay = ''; save(); paintBell(); remTick();
-      toast('تنبيه المذاكرة اتقفل');
-      return;
-    }
-    if(typeof Notification === 'undefined' || !('serviceWorker' in navigator)){ toast('المتصفح ده مش بيدعم التنبيهات'); return; }
-    let perm = Notification.permission;
-    if(perm === 'default'){ try{ perm = await Notification.requestPermission(); }catch(e){ perm = 'denied'; } }
-    if(perm !== 'granted'){ paintBell(); toast('الإشعارات مقفولة — افتحيها من إعدادات المتصفح'); return; }
-    S.remind = true; save(); paintBell();
-    toast('التنبيه شغال · 30 دقيقة قبل المذاكرة');
-    remTick();
-    if(remWindow().inWin && S.remindDay !== todayISO()){ S.remindDay = todayISO(); save(); notifyPre(); }
-  });
+  b.addEventListener('click', toggleBell);
   const c = $('#remClose');
-  if(c) c.addEventListener('click', () => { bannerClosed = true; const bn=$('#remBanner'); if(bn) bn.hidden = true; });
+  if(c) c.addEventListener('click', ()=>{ bannerClosed = true; const bn = $('#remBanner'); if(bn) bn.hidden = true; });
   setInterval(remTick, 20000);
   remTick();
 }
-
 setInterval(tick, 500);
 bindReminder();
 </script>
