@@ -323,7 +323,7 @@ input[type="date"],input[type="time"]{background:var(--surface-2); border:1px so
 .qcard:hover .qarw{color:var(--brand-ink); transform:rotate(90deg) translateY(-2px)}
 .view .sect:first-child{margin-top:18px}
 @media(min-width:640px){ .quick{grid-template-columns:1fr 1fr} }
-@media(min-width:900px){ .pv{grid-template-columns:1fr 1fr} .pv .wide{grid-column:1 / -1}
+@media(min-width:1024px){ .pv{grid-template-columns:1fr 1fr} .pv .wide{grid-column:1 / -1}
   #revision{column-count:2; column-gap:28px} details.rev{break-inside:avoid} }
 @media(max-width:699px){
   .tring{width:min(56vw,182px); height:min(56vw,182px)}
@@ -382,7 +382,12 @@ html[data-theme="light"] .qcard:hover{box-shadow:0 18px 36px -26px rgba(10,40,26
 .hc.l2{background:color-mix(in srgb, var(--brand) 38%, transparent); color:var(--ink); border-color:transparent}
 .hc.l3{background:color-mix(in srgb, var(--brand) 62%, transparent); color:#04241a; border-color:transparent}
 .hc.l4{background:var(--grad); color:#04241a; font-weight:700; border-color:transparent}
-@media(min-width:900px){ .heat{grid-template-columns:repeat(20,1fr); gap:7px} .hc{font-size:11px; border-radius:10px} }
+@media(min-width:1200px){ .heat{grid-template-columns:repeat(20,1fr); gap:7px} .hc{font-size:11px; border-radius:10px} }
+@media(min-width:900px) and (max-width:1199px){ .heat{grid-template-columns:repeat(10,1fr)} }
+@media(min-width:900px) and (max-width:1023px){
+  .wrap, .topbar .in, .nav .in{max-width:820px}
+  .aids{grid-template-columns:1fr}
+}
 .lights{display:grid; gap:8px}
 .light{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:var(--r-md);
   border:1px dashed color-mix(in srgb, var(--c, var(--brand)) 32%, transparent);
@@ -1521,6 +1526,23 @@ function bindReminder(){
 setInterval(tick, 500);
 bindReminder();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});}</script>
+<script>
+if('serviceWorker' in navigator){
+  var hadCtl = !!navigator.serviceWorker.controller, reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(!hadCtl || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js', {scope:'./'}).then(function(reg){
+      var check = function(){ try{ reg.update(); }catch(e){} };
+      document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') check(); });
+      window.addEventListener('focus', check);
+      setInterval(check, 30*60*1000);
+    }).catch(function(){});
+  });
+}
+</script>
 </body>
 </html>
