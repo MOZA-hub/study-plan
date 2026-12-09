@@ -514,6 +514,14 @@ body{padding-bottom:0}
   .subj{padding:13px 12px 12px}
   .sname{font-size:14.5px}
 }
+/* أزرار الألماني والبرمجة */
+.lparts{display:flex; flex-direction:column; gap:6px; flex:0 0 auto}
+.lpart{display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:6px 9px;
+  border-radius:10px; border:1.4px solid var(--line-2); background:transparent; color:var(--muted); cursor:pointer; transition:.16s}
+.lpart .ic{width:13px; height:13px; opacity:.5}
+.lpart.on{border-color:transparent; background:var(--c, var(--brand)); color:#04120b}
+.lpart.on .ic{opacity:1}
+@media(max-width:479px){ .lpart{padding:6px 7px; font-size:11px} .lparts{gap:5px} }
 /* bell reminder */
 .iconbtn.bell.on{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, var(--line)); background:color-mix(in srgb, var(--ok) 13%, transparent)}
 .rembanner{display:flex; align-items:center; gap:10px; padding:12px 14px; margin-top:14px; border-color:color-mix(in srgb, var(--ok) 38%, var(--line)); background:linear-gradient(180deg, color-mix(in srgb, var(--ok) 13%, var(--surface)), var(--surface))}
@@ -846,6 +854,11 @@ let S;
 try { S = Object.assign(defState(), JSON.parse(localStorage.getItem(KEY)||'{}')); } catch(e){ S = defState(); }
 if(!S.cycles || S.cycles.date !== todayISO()) S.cycles = {date:todayISO(), n:0, focus:0, brk:0};
 if(!S.done) S.done = {};
+/* ترحيل: العلامة القديمة الواحدة للألماني والبرمجة بقت شرح + حل */
+Object.keys(S.done).forEach(k=>{
+  const m = /^(\d{1,2})([gnp])$/.exec(k);
+  if(m){ S.done[m[1]+m[2]+'s'] = true; S.done[m[1]+m[2]+'h'] = true; delete S.done[k]; }
+});
 if(!S.notes) S.notes = {};
 if(!S.acc) S.acc = {};
 if(typeof S.rollover !== 'boolean') S.rollover = true;
@@ -865,9 +878,9 @@ const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const dayKey = (d,side,p) => d+side+p;
 const ic = id => '<svg class="ic"><use href="#'+id+'"/></svg>';
 function mainTicks(d){ let n=0; ['a','b'].forEach(s=>['s','h'].forEach(p=>{ if(S.done[dayKey(d,s,p)]) n++; })); return n; }
-function lightTicks(d){ return LIGHT.filter(s=>S.done[dayKey(d,s,'')]).length; }
+function lightTicks(d){ let n=0; LIGHT.forEach(s=>['s','h'].forEach(p=>{ if(S.done[dayKey(d,s,p)]) n++; })); return n; }
 function dayTicks(d){ return mainTicks(d) + lightTicks(d); }
-function dayDone(d){ return dayTicks(d)===7; }
+function dayDone(d){ return dayTicks(d)===10; }
 function startDate(){ const [y,m,dd]=S.start.split('-').map(Number); return new Date(y,m-1,dd); }
 function dateOfDay(d){ const s=startDate(); s.setDate(s.getDate()+d-1); return s; }
 function todayIndex(){
@@ -930,7 +943,8 @@ function lightCard(day, side, withChip){
   if(!item) return null;
   const name = item[0], topic = item[1];
   const meta = SUBJ[name] || {c:'var(--brand-ink)', i:'i-book'};
-  const k = dayKey(day, side, ''), on = !!S.done[k];
+  const ks = dayKey(day, side, 's'), kh = dayKey(day, side, 'h');
+  const onS = !!S.done[ks], onH = !!S.done[kh], on = onS && onH;
   const w = el('div','light'+(on?' done':''));
   w.style.setProperty('--c', meta.c);
   w.innerHTML =
@@ -939,11 +953,17 @@ function lightCard(day, side, withChip){
       '<div class="lname">'+name+(withChip?'<span class="ltag">مش في المجموع</span>':'')+'</div>'+
       '<div class="ltopic">'+topic+'</div>'+
     '</div>'+
-    '<button class="ltick'+(on?' on':'')+'" data-k="'+k+'" aria-pressed="'+on+'" aria-label="خلصت '+name+'">'+ic('i-check')+'</button>';
-  w.querySelector('.ltick').addEventListener('click', ()=>{
-    if(S.done[k]) delete S.done[k]; else S.done[k]=true;
-    save(); renderAll();
-    if(S.done[k]) toast('تمام، اتسجلت');
+    '<div class="lparts">'+
+      '<button type="button" class="lpart'+(onS?' on':'')+'" data-k="'+ks+'" aria-pressed="'+onS+'">'+ic('i-check')+'<span>شرح</span></button>'+
+      '<button type="button" class="lpart'+(onH?' on':'')+'" data-k="'+kh+'" aria-pressed="'+onH+'">'+ic('i-check')+'<span>حل</span></button>'+
+    '</div>';
+  w.querySelectorAll('.lpart').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const k = b.dataset.k;
+      if(S.done[k]) delete S.done[k]; else S.done[k] = true;
+      save(); renderAll();
+      if(S.done[k]) toast('تمام، اتسجلت');
+    });
   });
   return w;
 }
@@ -957,7 +977,7 @@ function lightsRow(day, withChip){
 function renderHero(){
   const ti = clampDay(todayIndex());
   const ticks = PLAN.reduce((n,p)=>n+dayTicks(p.d),0);
-  const pct = Math.round(ticks/140*100);
+  const pct = Math.round(ticks/200*100);
   setRing($('#heroArc'), pct);
   $('#heroPct').textContent = pct+'%';
   $('#heroDay').textContent = 'اليوم '+ti+' من 20';
@@ -980,7 +1000,7 @@ function renderToday(){
   box.appendChild(subjCard(ti,'b'));
   box.appendChild(lightsRow(ti, true));
   const t = dayTicks(ti);
-  $('#todayHint').textContent = (t===0 ? 'لسه ما بدأتش' : t===7 ? 'خلصت يوم '+ti : t+' من 7 خلصوا') + (function(){ const n = lateItems().length; return n ? ' · و'+n+' حاجة متأخرة تحت' : ''; })();
+  $('#todayHint').textContent = (t===0 ? 'لسه ما بدأتش' : t===10 ? 'خلصت يوم '+ti : t+' من 10 خلصوا') + (function(){ const n = lateItems().length; return n ? ' · و'+n+' حاجة متأخرة تحت' : ''; })();
   const cur = SELS[S.tsel||0];
   const subjSeg = $('#tSubjSeg'); subjSeg.innerHTML='';
   ['a','b'].forEach(side=>{
@@ -1087,7 +1107,7 @@ function renderSubjProgress(){
         if(p[side] && p[side][0]===name){ total+=2; ['s','h'].forEach(pp=>{ if(S.done[dayKey(p.d,side,pp)]) got++; }); }
       });
       LIGHT.forEach(side=>{
-        if(p[side] && p[side][0]===name){ total+=1; if(S.done[dayKey(p.d,side,'')]) got++; }
+        if(p[side] && p[side][0]===name){ total+=2; ['s','h'].forEach(pp=>{ if(S.done[dayKey(p.d,side,pp)]) got++; }); }
       });
     });
     const pct = total? Math.round(got/total*100):0;
@@ -1100,8 +1120,8 @@ function renderHeat(){
   const box = document.getElementById('heatMap'); if(!box) return;
   box.innerHTML = PLAN.map(p=>{
     const t = dayTicks(p.d);
-    const lv = t===0 ? 0 : Math.max(1, Math.round(t/7*4));
-    return '<div class="hc l'+lv+'" title="يوم '+p.d+' · '+t+' من 7"><span>'+p.d+'</span></div>';
+    const lv = t===0 ? 0 : Math.max(1, Math.round(t/10*4));
+    return '<div class="hc l'+lv+'" title="يوم '+p.d+' · '+t+' من 10"><span>'+p.d+'</span></div>';
   }).join('');
 }
 
@@ -1258,8 +1278,10 @@ function lateItems(){
     });
     LIGHT.forEach(side=>{
       if(!p[side]) return;
-      const k = dayKey(p.d, side, '');
-      if(!S.done[k]) out.push({d:p.d, k:k, side:side, part:'x', name:p[side][0], topic:p[side][1]});
+      ['s','h'].forEach(part=>{
+        const k = dayKey(p.d, side, part);
+        if(!S.done[k]) out.push({d:p.d, k:k, side:side, part:'x', part2:part, name:p[side][0], topic:p[side][1]});
+      });
     });
   });
   return out;
@@ -1289,7 +1311,7 @@ function renderLate(){
     const rows = g.items.map(it=>{
       const col = (SUBJ[it.name]||{}).c || 'var(--brand)';
       const on = !!S.done[it.k];
-      const lab = it.part==='x' ? it.name
+      const lab = it.part==='x' ? it.name + (it.part2==='h' ? ' · حل' : ' · شرح')
         : (it.part==='s' ? 'شرح · ساعة ونص' : 'حل · ساعة') + ' · ' + it.name;
       return '<button type="button" class="lateitem' + (on?' done':'') + '" style="--c:' + col + '" data-k="' + it.k + '" aria-pressed="' + on + '">' +
         '<span class="box"><svg class="ic"><use href="#i-check"/></svg></span>' +
