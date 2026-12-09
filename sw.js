@@ -1,5 +1,6 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v1';
+const VERSION = 'sp-v2';
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
   './index.html',
@@ -32,7 +33,21 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+
+  // خطوط جوجل: تتخزن أول ما تتحمّل عشان تبان بنفس الشكل من غير نت
+  if (url.origin !== self.location.origin) {
+    if (FONT_HOSTS.indexOf(url.hostname) === -1) return;
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      const hit = await c.match(req);
+      const net = fetch(req).then(async r => {
+        if (r && (r.ok || r.type === 'opaque')) { const cc = await caches.open(VERSION); await cc.put(req, r.clone()); }
+        return r;
+      }).catch(() => null);
+      return hit || (await net) || Response.error();
+    })());
+    return;
+  }
 
   // الصفحة نفسها: نحاول النت الأول عشان أي تحديث يبان، ولو مفيش نت نرجع للنسخة المحفوظة
   if (req.mode === 'navigate') {
