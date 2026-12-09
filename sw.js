@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v2';
+const VERSION = 'sp-v3';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -76,5 +76,17 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => null);
     return hit || (await net) || Response.error();
+  })());
+});
+
+// لما تدوسي على التنبيه يفتح الصفحة
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of wins) {
+      if (c.url.indexOf(self.registration.scope) === 0) { await c.focus(); return; }
+    }
+    await self.clients.openWindow('./');
   })());
 });

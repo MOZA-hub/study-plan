@@ -514,6 +514,16 @@ body{padding-bottom:0}
   .subj{padding:13px 12px 12px}
   .sname{font-size:14.5px}
 }
+/* bell reminder */
+.iconbtn.bell.on{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, var(--line)); background:color-mix(in srgb, var(--ok) 13%, transparent)}
+.rembanner{display:flex; align-items:center; gap:10px; padding:12px 14px; margin-top:14px; border-color:color-mix(in srgb, var(--ok) 38%, var(--line)); background:linear-gradient(180deg, color-mix(in srgb, var(--ok) 13%, var(--surface)), var(--surface))}
+.rembanner[hidden]{display:none}
+.rembanner>.ic{color:var(--ok); width:22px; height:22px; flex:0 0 auto}
+.rembanner .rtxt{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
+.rembanner .rtxt b{font-size:14px}
+.rembanner .rtxt span{font-size:12px; color:var(--muted)}
+.rembanner .iconbtn{width:32px; height:32px; flex:0 0 auto}
+#remNote{margin-top:10px}
 /* hero photo band */
 .heroimg{margin:-22px -22px 0; position:relative; line-height:0}
 .heroimg img{display:block; width:100%; height:148px; object-fit:cover; object-position:center 58%}
@@ -568,6 +578,7 @@ body{padding-bottom:0}
       </div>
     </div>
     <div class="spacer"></div>
+    <button class="iconbtn bell" id="bellBtn" aria-label="تنبيه قبل المذاكرة" aria-pressed="false" title="تنبيه قبل المذاكرة"><svg class="ic" viewBox="0 0 24 24"><path d="M6.2 9.2a5.8 5.8 0 0 1 11.6 0c0 3.8 1.2 5.4 1.9 6.3.3.4 0 1-.5 1H4.8c-.5 0-.8-.6-.5-1 .7-.9 1.9-2.5 1.9-6.3Z"/><path d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg></button>
     <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع"><svg class="ic" id="themeIcon"><use href="#i-sun"/></svg></button>
   </div>
   <div class="topline" aria-hidden="true"><i id="topFill"></i></div>
@@ -585,6 +596,11 @@ body{padding-bottom:0}
 <div class="wrap">
 
   <section class="view on" id="v-overview">
+    <div class="card rembanner" id="remBanner" hidden>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M6.2 9.2a5.8 5.8 0 0 1 11.6 0c0 3.8 1.2 5.4 1.9 6.3.3.4 0 1-.5 1H4.8c-.5 0-.8-.6-.5-1 .7-.9 1.9-2.5 1.9-6.3Z"/><path d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg>
+      <div class="rtxt"><b>المذاكرة بتبدأ <span id="remAt">4:00 م</span></b><span id="remLeft">فاضل 30 دقيقة</span></div>
+      <button class="iconbtn" id="remClose" aria-label="قفل التنبيه"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
     <section class="card hero">
       <div class="heroimg"><img src="hero.jpg" alt="مكتب مذاكرة عليه كتب ودفتر ومصباح مضاء" width="1200" height="675" decoding="async"></div>
       <div class="hero-main">
@@ -732,6 +748,7 @@ body{padding-bottom:0}
               <button class="btn ghost" id="resetAll">مسح التقدم</button>
             </div>
             <label class="rolltog"><input type="checkbox" id="rollToggle"> اللي ما يخلصش في يومه يتحوّل لليوم اللي بعده</label>
+            <p class="tiny muted" id="remNote">جرس التنبيه فوق بيوصلك 30 دقيقة قبل ميعاد المذاكرة، بس وهو شغال: الصفحة مفتوحة أو التطبيق في الخلفية. لو قفلتي التطبيق خالص مش هيوصلك.</p>
           </div>
         </div>
       </div>
@@ -1411,7 +1428,69 @@ $('#rollToggle').checked = S.rollover !== false;
 document.querySelectorAll('#filters .fbtn').forEach(b=>b.classList.toggle('on', b.dataset.f===S.filter));
 renderAll();
 go((location.hash||'').replace('#/',''), true);
+/* ---------- تنبيه قبل المذاكرة ---------- */
+const REM_MIN = 30;
+let bannerClosed = false;
+function startAtToday(){
+  const parts = String(S.time||'16:00').split(':');
+  const d = new Date(); d.setHours(Number(parts[0])||0, Number(parts[1])||0, 0, 0); return d;
+}
+function fmtClock(d){ let h=d.getHours(); const m=pad(d.getMinutes()); const ap=h<12?'ص':'م'; let hh=h%12; if(hh===0) hh=12; return hh+':'+m+' '+ap; }
+function remWindow(){ const st=startAtToday(); const from=new Date(st.getTime()-REM_MIN*60000); const now=new Date(); return {st, from, inWin: now>=from && now<st}; }
+function paintBell(){ const b=$('#bellBtn'); if(!b) return; b.classList.toggle('on', !!S.remind); b.setAttribute('aria-pressed', S.remind?'true':'false'); }
+function notifyPre(){
+  const w = remWindow();
+  const title = 'فاضل 30 دقيقة على المذاكرة';
+  const body = 'المذاكرة بتبدأ ' + fmtClock(w.st) + ' · ' + (($('#heroDay')||{}).textContent||'');
+  try{
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', tag:'study-rem', dir:'rtl', lang:'ar', data:{url:'./'}}))
+      .catch(()=>{ try{ new Notification(title, {body, dir:'rtl'}); }catch(e){} });
+  }catch(e){ try{ new Notification(title, {body, dir:'rtl'}); }catch(_){} }
+}
+function remTick(){
+  paintBell();
+  const w = remWindow();
+  const bn = $('#remBanner');
+  if(bn){
+    const show = !!S.remind && w.inWin && !bannerClosed;
+    bn.hidden = !show;
+    if(show){
+      const at = $('#remAt'), left = $('#remLeft');
+      if(at) at.textContent = fmtClock(w.st);
+      if(left) left.textContent = 'فاضل ' + Math.max(1, Math.round((w.st - new Date())/60000)) + ' دقيقة';
+    }
+  }
+  if(S.remind && w.inWin && S.remindDay !== todayISO()){
+    S.remindDay = todayISO(); save();
+    if(typeof Notification !== 'undefined' && Notification.permission === 'granted') notifyPre();
+  }
+}
+function bindReminder(){
+  const b = $('#bellBtn'); if(!b) return;
+  paintBell();
+  b.addEventListener('click', async () => {
+    if(S.remind){
+      S.remind = false; S.remindDay = ''; save(); paintBell(); remTick();
+      toast('تنبيه المذاكرة اتقفل');
+      return;
+    }
+    if(typeof Notification === 'undefined' || !('serviceWorker' in navigator)){ toast('المتصفح ده مش بيدعم التنبيهات'); return; }
+    let perm = Notification.permission;
+    if(perm === 'default'){ try{ perm = await Notification.requestPermission(); }catch(e){ perm = 'denied'; } }
+    if(perm !== 'granted'){ paintBell(); toast('الإشعارات مقفولة — افتحيها من إعدادات المتصفح'); return; }
+    S.remind = true; save(); paintBell();
+    toast('التنبيه شغال · 30 دقيقة قبل المذاكرة');
+    remTick();
+    if(remWindow().inWin && S.remindDay !== todayISO()){ S.remindDay = todayISO(); save(); notifyPre(); }
+  });
+  const c = $('#remClose');
+  if(c) c.addEventListener('click', () => { bannerClosed = true; const bn=$('#remBanner'); if(bn) bn.hidden = true; });
+  setInterval(remTick, 20000);
+  remTick();
+}
+
 setInterval(tick, 500);
+bindReminder();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});}</script>
 </body>
