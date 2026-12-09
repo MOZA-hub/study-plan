@@ -512,6 +512,14 @@ body{padding-bottom:0}
   .subj{padding:13px 12px 12px}
   .sname{font-size:14.5px}
 }
+/* hero photo band */
+.heroimg{margin:-22px -22px 0; position:relative; line-height:0}
+.heroimg img{display:block; width:100%; height:148px; object-fit:cover; object-position:center 58%}
+.heroimg::after{content:''; position:absolute; inset:auto 0 0 0; height:55%; background:linear-gradient(to top, var(--surface) 6%, transparent)}
+@media(min-width:700px){
+  .heroimg{margin:-26px -26px 0}
+  .heroimg img{height:196px}
+}
 </style>
 </head>
 <body>
@@ -576,6 +584,7 @@ body{padding-bottom:0}
 
   <section class="view on" id="v-overview">
     <section class="card hero">
+      <div class="heroimg"><img src="hero.jpg" alt="مكتب مذاكرة عليه كتب ودفتر ومصباح مضاء" width="1200" height="675" decoding="async"></div>
       <div class="hero-main">
         <div class="ringwrap">
           <svg class="ring" viewBox="0 0 104 104">
