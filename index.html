@@ -388,6 +388,41 @@ html[data-theme="light"] .qcard:hover{box-shadow:0 18px 36px -26px rgba(10,40,26
   .wrap, .topbar .in, .nav .in{max-width:820px}
   .aids{grid-template-columns:1fr}
 }
+/* ---------- شكل الصفحة: موبايل / كمبيوتر ---------- */
+.setrow .seg{max-width:240px; flex:1 1 160px}
+html[data-layout="desktop"] body{overflow-x:visible}
+@media(max-width:1023px){
+  html[data-layout="desktop"] body{min-width:1000px}
+  html[data-layout="desktop"] .topbar, html[data-layout="desktop"] .nav{min-width:1000px}
+  html[data-layout="desktop"] .wrap{max-width:1000px; padding:0 20px}
+  html[data-layout="desktop"] .quick{grid-template-columns:1fr 1fr}
+  html[data-layout="desktop"] .setgrid{grid-template-columns:1fr auto; align-items:center; gap:20px}
+  html[data-layout="desktop"] .setgrid .setrow{margin-top:0; justify-content:flex-end}
+  html[data-layout="desktop"] .grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr); gap:18px}
+  html[data-layout="desktop"] .col-side{position:static}
+  html[data-layout="desktop"] .aids{grid-template-columns:1fr}
+  html[data-layout="desktop"] .pv{grid-template-columns:1fr 1fr}
+  html[data-layout="desktop"] .pv .wide{grid-column:1 / -1}
+  html[data-layout="desktop"] #revision{column-count:2; column-gap:28px}
+  html[data-layout="desktop"] details.rev{break-inside:avoid}
+  html[data-layout="desktop"] .heat{grid-template-columns:repeat(10,1fr); gap:8px}
+  html[data-layout="desktop"] .hc{font-size:13px; border-radius:12px}
+}
+@media(min-width:1024px){
+  html[data-layout="mobile"] .wrap{max-width:720px}
+  html[data-layout="mobile"] .topbar .in, html[data-layout="mobile"] .nav .in{max-width:720px}
+  html[data-layout="mobile"] .grid{grid-template-columns:1fr}
+  html[data-layout="mobile"] .col-side{position:static}
+  html[data-layout="mobile"] .aids{grid-template-columns:1fr 1fr}
+  html[data-layout="mobile"] .pv{grid-template-columns:1fr}
+  html[data-layout="mobile"] .pv .wide{grid-column:auto}
+  html[data-layout="mobile"] #revision{column-count:1}
+  html[data-layout="mobile"] .heat{grid-template-columns:repeat(5,1fr)}
+  html[data-layout="mobile"] .hc{font-size:13px; border-radius:12px}
+  html[data-layout="mobile"] .quick{grid-template-columns:1fr}
+  html[data-layout="mobile"] .setgrid{grid-template-columns:1fr}
+  html[data-layout="mobile"] .setgrid .setrow{margin-top:10px; justify-content:flex-start}
+}
 .lights{display:grid; gap:8px}
 .light{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:var(--r-md);
   border:1px dashed color-mix(in srgb, var(--c, var(--brand)) 32%, transparent);
@@ -765,6 +800,14 @@ body{padding-bottom:0}
               <button class="btn ghost" id="resetAll">مسح التقدم</button>
             </div>
             <label class="rolltog"><input type="checkbox" id="rollToggle"> اللي ما يخلصش في يومه يتحوّل لليوم اللي بعده</label>
+      <div class="setrow">
+        <span class="tiny muted">شكل الصفحة</span>
+        <div class="seg" id="layoutSeg" role="group" aria-label="شكل الصفحة">
+          <button type="button" data-lay="mobile">موبايل</button>
+          <button type="button" data-lay="desktop">كمبيوتر</button>
+        </div>
+      </div>
+      <p class="tiny muted">شكل الكمبيوتر بيعرض الصفحة بعرض أوسع — اسحبي بصباعك يمين وشمال. الاختيار محفوظ على الجهاز ده وبيشتغل من غير نت.</p>
             <p class="tiny muted" id="remNote">جرس التنبيه فوق بيوصلك 30 دقيقة قبل ميعاد المذاكرة، بس وهو شغال: الصفحة مفتوحة أو التطبيق في الخلفية. لو قفلتي التطبيق خالص مش هيوصلك.</p>
           </div>
         </div>
@@ -1456,6 +1499,7 @@ window.addEventListener('scroll', ()=>{
 
 /* ---------- تشغيل ---------- */
 applyTheme();
+applyLayout();
 $('#startDate').value = S.start;
 $('#startTime').value = S.time || '16:00';
 $('#rollToggle').checked = S.rollover !== false;
@@ -1593,8 +1637,35 @@ function bindReminder(){
   setInterval(remTick, 20000);
   remTick();
 }
+/* ---------- شكل الصفحة: موبايل / كمبيوتر ---------- */
+function effLayout(){
+  if(S.layout === 'mobile' || S.layout === 'desktop') return S.layout;
+  return (window.matchMedia && window.matchMedia('(min-width:1024px)').matches) ? 'desktop' : 'mobile';
+}
+function applyLayout(){
+  const l = effLayout();
+  document.documentElement.setAttribute('data-layout', l);
+  const seg = $('#layoutSeg');
+  if(seg) seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.lay === l));
+}
+function bindLayout(){
+  const seg = $('#layoutSeg');
+  if(seg) seg.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      S.layout = b.dataset.lay; save(); applyLayout();
+      window.scrollTo(0, 0);
+      toast(b.dataset.lay === 'desktop'
+        ? 'شكل الكمبيوتر اتفعّل — اسحبي بصباعك يمين وشمال'
+        : 'شكل الموبايل اتفعّل');
+    });
+  });
+  applyLayout();
+}
+window.addEventListener('resize', ()=>{ if(!S.layout) applyLayout(); });
+
 setInterval(tick, 500);
 bindReminder();
+bindLayout();
 </script>
 <script>
 if('serviceWorker' in navigator){
