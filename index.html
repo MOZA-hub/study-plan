@@ -10,6 +10,8 @@
 <link rel="canonical" href="https://moza-hub.github.io/study-plan/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="mask-icon" href="icon.svg" color="#18c37d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1411,5 +1413,6 @@ renderAll();
 go((location.hash||'').replace('#/',''), true);
 setInterval(tick, 500);
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});}</script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "name": "خطة المذاكرة · 20 يوم",
+  "short_name": "خطة المذاكرة",
+  "description": "خطة مذاكرة 20 يوم لأولى ثانوي: مادتين كل يوم، مع الألماني والبرمجة، مؤقت للمذاكرة، وتتبع للتقدم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b08",
+  "theme_color": "#050b08",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
