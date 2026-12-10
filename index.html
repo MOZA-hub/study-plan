@@ -815,6 +815,7 @@ body{padding-bottom:0}
     </div>
   </section>
 
+
   <footer>خطة المذاكرة · 20 يوم · أولى ثانوي 2026 / 2027</footer>
   <a class="icodl" href="zehe2t.ico" download="zehe2t.ico">نزّل أيقونة الإيقاف</a>
 </div>
@@ -1390,6 +1391,11 @@ function renderLate(){
       if(S.done[k]) toast('تمام، اتسجلت');
     });
   });
+}
+
+function renderAll(){
+  renderHero(); renderToday(); renderDays(); renderPlanToday(); renderLate();
+  renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); updateTimerUI();
 }
 
 /* ---------- أحداث ---------- */
