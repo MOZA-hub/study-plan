@@ -910,6 +910,18 @@ if(typeof S.tsel !== 'number'){
   S.tsel = _i < 0 ? 0 : _i;
 }
 function save(){ try{ const out = Object.assign({}, S); delete out.filter; delete out.tsel; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
+/* ترحيل مرة واحدة لكل جهاز: تاريخ بداية قديم (نسخة الـ20 يوم) يتحوّل تلقائيًا لـ16 ديسمبر 2026 */
+(function(){
+  var MKEY = 'study-plan.start.migrated.dec16';
+  try{
+    if(!localStorage.getItem(MKEY)){
+      var TARGET = '2026-12-16';
+      if(!S.start || String(S.start) < TARGET){ S.start = TARGET; save(); }
+      localStorage.setItem(MKEY, '1');
+    }
+  }catch(e){}
+})();
+
 function resetDaily(){ if(S.cycles.date!==todayISO()) S.cycles={date:todayISO(),n:0,focus:0,brk:0}; }
 
 /* ---------- أدوات ---------- */
@@ -931,7 +943,7 @@ function todayIndex(){
   const n=new Date(); n.setHours(0,0,0,0);
   return Math.floor((n-s)/86400000)+1;
 }
-const clampDay = i => clamp(i,1,20);
+const clampDay = i => clamp(i,1,PLAN.length);
 const AR_D = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const AR_M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtDate = d => AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
