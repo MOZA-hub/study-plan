@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050b08">
 <meta name="color-scheme" content="dark light">
-<title>خطة المذاكرة · 14 يوم</title>
-<meta name="description" content="خطة مذاكرة 14 يوم لأولى ثانوي: مادتين كل يوم، مع الألماني والبرمجة، مؤقت للمذاكرة، وتتبع للتقدم.">
+<title>خطة المذاكرة · 5 أيام مراجعة</title>
+<meta name="description" content="خطة مراجعة 5 أيام لأولى ثانوي (26-30 ديسمبر): مادتين كاملين كل يوم، 8 ساعات و10 دقايق مذاكرة، وكل درس بميعاد بداية ونهاية.">
 <link rel="canonical" href="https://moza-hub.github.io/study-plan/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="mask-icon" href="icon.svg" color="#18c37d">
@@ -21,11 +21,11 @@
 <meta property="og:site_name" content="خطة المذاكرة">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:url" content="https://moza-hub.github.io/study-plan/">
-<meta property="og:title" content="خطة المذاكرة · 14 يوم">
-<meta property="og:description" content="14 يوم · مادتين كل يوم · ساعتين ونص للمادة، مع الألماني والبرمجة، ومؤقت مذاكرة وتتبع للتقدم.">
+<meta property="og:title" content="خطة المذاكرة · 5 أيام مراجعة">
+<meta property="og:description" content="5 أيام مراجعة · مادتين كاملين كل يوم · 8 ساعات و10 دقايق · كل درس من ساعة لساعة، مع الألماني والبرمجة.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="خطة المذاكرة · 14 يوم">
-<meta name="twitter:description" content="14 يوم · مادتين كل يوم · ساعتين ونص للمادة، مع الألماني والبرمجة، ومؤقت مذاكرة وتتبع للتقدم.">
+<meta name="twitter:title" content="خطة المذاكرة · 5 أيام مراجعة">
+<meta name="twitter:description" content="5 أيام مراجعة · مادتين كاملين كل يوم · 8 ساعات و10 دقايق · كل درس من ساعة لساعة، مع الألماني والبرمجة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -254,11 +254,20 @@ svg.ic{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .aid h3 svg{width:17px;height:17px; color:var(--brand-ink)}
 .aid p,.aid li{font-size:12.5px; color:var(--muted); margin:0}
 .aid ul{margin:7px 0 0; padding-inline-start:18px}
+.lessons{margin-top:5px; display:grid; gap:5px}
+.lrow{display:flex; gap:8px; align-items:flex-start; font-size:11.5px; line-height:1.55}
+.lth{flex:0 0 auto; font-family:var(--f-num); font-size:10.5px; color:var(--brand-ink);
+  background:color-mix(in srgb, var(--brand) 13%, transparent); border-radius:6px; padding:2px 6px; white-space:nowrap}
+.ltx{color:var(--muted); min-width:0}
+.plab{display:flex; flex-direction:column; gap:2px; min-width:0; text-align:start}
+.plab .pt{font-family:var(--f-num); font-size:10px; color:var(--muted); white-space:nowrap}
+.ltime{font-family:var(--f-num); font-size:10.5px; color:var(--brand-ink); margin-top:3px}
 .planline{display:flex; align-items:center; gap:10px; font-size:12.5px;
   padding:8px 0; border-bottom:1px dashed var(--line)}
 .planline .pd{width:8px; height:8px; border-radius:99px; flex:0 0 8px; background:var(--brand-ink);
   box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent)}
 .planline.brk .pd{background:var(--muted); box-shadow:none}
+.planline.now{background:color-mix(in srgb, var(--brand) 13%, transparent); border-radius:9px; padding-inline:8px; margin-inline:-8px}
 .planline .pl{flex:1; min-width:0}
 .planline:last-child{border:0}
 .planline b{font-family:var(--f-num); font-weight:600; font-size:12.5px}
@@ -626,7 +635,7 @@ body{padding-bottom:0}
       <div class="logo"><svg class="ic"><use href="#i-book"/></svg></div>
       <div>
         <h1>خطة المذاكرة</h1>
-        <div class="sub">14 يوم · مادتين كل يوم · ساعتين ونص للمادة</div>
+        <div class="sub">5 أيام مراجعة · مادتين كاملين كل يوم · كل درس بميعاده</div>
       </div>
     </div>
     <div class="spacer"></div>
@@ -648,7 +657,7 @@ body{padding-bottom:0}
 <div class="wrap">
     <div class="card rembanner" id="remBanner" hidden>
       <svg class="ic" viewBox="0 0 24 24"><path d="M6.2 9.2a5.8 5.8 0 0 1 11.6 0c0 3.8 1.2 5.4 1.9 6.3.3.4 0 1-.5 1H4.8c-.5 0-.8-.6-.5-1 .7-.9 1.9-2.5 1.9-6.3Z"/><path d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg>
-      <div class="rtxt"><b>المذاكرة بتبدأ <span id="remAt">4:00 م</span></b><span id="remLeft">فاضل 30 دقيقة</span></div>
+      <div class="rtxt"><b>المذاكرة بتبدأ <span id="remAt">9:00 ص</span></b><span id="remLeft">فاضل 30 دقيقة</span></div>
       <button class="iconbtn" id="remClose" aria-label="قفل التنبيه"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
 
@@ -672,10 +681,10 @@ body{padding-bottom:0}
         </div>
         <div style="min-width:0">
           <div class="eyebrow">إنت دلوقتي في</div>
-          <div class="bigday" id="heroDay">اليوم 1 من 14</div>
+          <div class="bigday" id="heroDay">اليوم 1 من 5</div>
           <div class="dateline" id="heroDate">—</div>
           <div class="chips">
-            <span class="chip"><svg class="ic"><use href="#i-cal"/></svg><span id="pillLeft">فاضل 14 يوم</span></span>
+            <span class="chip"><svg class="ic"><use href="#i-cal"/></svg><span id="pillLeft">فاضل 5 أيام</span></span>
             <span class="chip hot"><svg class="ic"><use href="#i-fire"/></svg><span id="pillStreak">0 يوم ورا بعض</span></span>
           </div>
         </div>
@@ -703,7 +712,7 @@ body{padding-bottom:0}
       </button>
       <button class="qcard" data-go="plan">
         <span class="qi"><svg class="ic"><use href="#i-list"/></svg></span>
-        <span><b>الخطة كلها</b><span>14 يوم · علّم على اللي خلصته</span></span>
+        <span><b>الخطة كلها</b><span>5 أيام · علّم على اللي خلصته</span></span>
         <svg class="ic qarw"><use href="#i-chev"/></svg>
       </button>
     </div>
@@ -717,7 +726,7 @@ body{padding-bottom:0}
   </section>
 
   <section class="view" id="v-plan">
-    <div class="sect"><h2>الخطة كلها</h2><span class="hint">دوس على اليوم تفتحه</span><span class="pill" id="planHint">0 / 14 يوم</span><span class="ln"></span></div>
+    <div class="sect"><h2>الخطة كلها</h2><span class="hint">دوس على اليوم تفتحه</span><span class="pill" id="planHint">0 / 5 يوم</span><span class="ln"></span></div>
     <div class="filters" id="filters">
       <button class="fbtn on" data-f="all">الكل</button>
       <button class="fbtn" data-f="left">اللي فاضل</button>
@@ -762,7 +771,7 @@ body{padding-bottom:0}
 
     <div class="sect"><h2>خطة النهاردة بالساعة</h2><span class="ln"></span></div>
     <div class="card aid">
-      <p class="tiny" id="planTodayHint" style="margin-bottom:8px">لو بدأت دلوقتي، اليوم بيتقسم كده (شرح، بريك، حل):</p>
+      <p class="tiny" id="planTodayHint" style="margin-bottom:8px">جدول اليوم بالساعة (مراجعة، بريك، حل):</p>
       <div id="planToday"></div>
     </div>
   </section>
@@ -771,7 +780,7 @@ body{padding-bottom:0}
     <div class="sect"><h2>تقدمك</h2><span class="hint">محفوظ على الجهاز ده لوحده</span><span class="ln"></span></div>
     <div class="pv">
       <div class="card aid wide">
-        <h3><svg class="ic"><use href="#i-cal"/></svg> خريطة الـ14 يوم</h3>
+        <h3><svg class="ic"><use href="#i-cal"/></svg> خريطة الـ5 أيام</h3>
         <p class="tiny" style="margin-bottom:10px">كل مربع يوم، وكل ما لونه يغمق كل ما خلصت أجزاء أكتر من اليوم ده.</p>
         <div class="heat" id="heatMap"></div>
       </div>
@@ -823,7 +832,7 @@ body{padding-bottom:0}
   </section>
 
 
-  <footer>خطة المذاكرة · 14 يوم · أولى ثانوي 2026 / 2027</footer>
+  <footer>خطة المذاكرة · 5 أيام مراجعة · أولى ثانوي 2026 / 2027</footer>
   <a class="icodl" href="zehe2t.ico" download="zehe2t.ico">نزّل أيقونة الإيقاف</a>
 </div>
 
@@ -847,34 +856,21 @@ body{padding-bottom:0}
 <script>
 /* ---------- بيانات الخطة (زي ما هي في الصورة بالحرف) ---------- */
 const PLAN = [
- {d:1, a:['عربي','مكارم الأخلاق وحاتم الطائي + قصة عنترة (فصول 1-2) + شباب تسامى (السموأل) + النحو: الأفعال الناقصة + التشبيه + قصة (3-5)'], b:['فلسفة','التفكير الإنساني وأساليبه'],
-    g:['ألماني','Lektion 1A: التحية والوداع + Lektion 1B: السؤال عن الاسم والتعريف بالنفس + Lektion 1C: بلد المنشأ واللغات'], n:['برمجة (نظري)','و1: المعلومات والوسائط + أخلاقيات المعلومات + و2: البيانات الشخصية + حقوق الملكية الفكرية + و2: استخدام المعلومات والكشف عنها + و3: أمن المعلومات (1)'], p:['برمجة (عملي)','تمارين QUREO — المعلومات والوسائط + تمارين QUREO — البيانات الشخصية + تمارين QUREO — أمن المعلومات']},
- {d:2, a:['رياضيات','الأعداد المركبة + نوع جذري المعادلة التربيعية + العلاقة بين جذري المعادلة ومعاملاتها + إشارة الدالة'], b:['فلسفة','الفلسفة والدين والعلم + التفكير الناقد والإبداعي'],
-    g:['ألماني','Lektion 1D: الأبجدية والمكالمة الهاتفية + Lektion 1E: كروت التعريف والاستمارة + مراجعة 1 + Lektion 2A: السؤال عن الحال'], n:['برمجة (نظري)','و3: التهديدات والتدابير المضادة (2) + و3: التهديدات والتدابير (3) + التشفير + و3: التوقيع الرقمي و SSL/TLS'], p:['برمجة (عملي)','تمارين QUREO — التشفير + تمارين QUREO — التوقيع الرقمي + تمارين QUREO — الشبكات والأمان']},
- {d:3, a:['علوم','الغلاف المائي + الخواص الكيميائية للماء + الخواص الفيزيائية للماء + المحاليل المائية وخواصها'], b:['فلسفة','نشأة الفلسفة وتعريفاتها + مباحثها ومشكلاتها'],
-    g:['ألماني','Lektion 2B: أفراد الأسرة والأصدقاء + Lektion 2C: مكان السكن + Lektion 2D: الأرقام 0-20 وملء الاستمارة'], n:['برمجة (نظري)','و4: تطور تكنولوجيا المعلومات + و5: تطوير وسائل الاتصال وأشكاله + و5: الإنترنت والاتصالات'], p:['برمجة (عملي)','تمارين QUREO — تطور التكنولوجيا + تمارين QUREO — وسائل الاتصال + تمارين QUREO — الإنترنت']},
- {d:4, a:['تاريخ','الحضارة والتاريخ + مصادر دراسة الحضارات + عوامل قيام الحضارات + ملامح من تاريخ مصر القديمة'], b:['فلسفة','أهمية الفلسفة + الموقف الفلسفي'],
-    g:['ألماني','Lektion 2E: معلومات عن الأشخاص + مراجعة 2 + Lektion 3A: تسمية الأشياء + Lektion 3B: تسمية الكميات'], n:['برمجة (نظري)','و6: التناظري والرقمي + النظام الثنائي + و6: النظام السادس عشر + التمثيل الرقمي للأحرف + و6: العمليات الحسابية العددية'], p:['برمجة (عملي)','تمارين QUREO — النظام الثنائي + تمارين QUREO — الترميز + تمارين QUREO — العمليات الحسابية']},
- {d:5, a:['إنجليزي','Unit 1: Egypt\'s Heritage + القصة (فصل 1) + Unit 2: Hands Help, Hearts Care + القصة (فصل 2)'], b:['فلسفة','خصائص الموقف الفلسفي وتحدياته + مهارات التفكير الفلسفي'],
-    g:['ألماني','Lektion 3C: حوارات الشراء + Lektion 3D: الأرقام 21-100 والأسعار + Lektion 3E: التعبير عن التفضيلات + مراجعة 3'], n:['برمجة (نظري)','و6: رقمنة الصوت والصور وضغط الفيديو + و6: تصميم البيانات + و7: بنية الكمبيوتر وبرامجه + الدوائر المنطقية'], p:['برمجة (عملي)','تمارين QUREO — رقمنة الوسائط + تمارين QUREO — تصميم البيانات + تمارين QUREO — الدوائر المنطقية']},
- {d:6, a:['عربي','قيم الحياة الزوجية (أمامة بنت الحارث) + الأدب الجاهلي + الحقيقة والمجاز + قصة (فصول 6-8) + قيم اجتماعية (شوقي ضيف) + العفو مأمول (كعب بن زهير) + قصة (فصول 9-11)'], b:['فلسفة','المنطق: تعريفه وأهميته + أخطاء التفكير + المنطق واللغة'],
-    g:['ألماني','Lektion 4A: السؤال عن مكان + Lektion 4B: وصف الشقة والبيت + Lektion 4C: الأثاث والأجهزة والألوان'], n:['برمجة (نظري)','و8: الشبكات + عناوين IP وأسماء النطاقات + و8: بروتوكول الاتصال وصفحات الويب والبريد + و9: قواعد البيانات ونظم المعلومات'], p:['برمجة (عملي)','تمارين QUREO — الشبكات + تمارين QUREO — بروتوكولات الاتصال + تمارين QUREO — قواعد البيانات']},
- {d:7, a:['رياضيات','متباينات الدرجة الثانية + تشابه المضلعات + تشابه المثلثات + النسبة بين مساحتي مضلعين متشابهين'], b:['فلسفة','الحدود المنطقية والمفهوم والماصدق + القضايا + الاستدلال المباشر وغير المباشر'],
-    g:['ألماني','Lektion 4D: الأرقام حتى المليون وإعلانات الشقق + Lektion 4E: فهم مقال صحفي + مراجعة 4'], n:['برمجة (نظري)','و10: تحليل البيانات (1-3) + و11: المحاكاة + و12: البرمجة + و13: الذكاء الاصطناعي التوليدي'], p:['برمجة (عملي)','تمارين QUREO — تحليل البيانات + تمارين QUREO — المحاكاة والذكاء الاصطناعي']},
- {d:8, a:['علوم','الأهمية البيولوجية للماء + التكيفات في البيئة المائية + تأثير غازات الهواء الجوي + تأثير الضوء والإشعاع الشمسي'], b:['تاريخ','الحياة الاقتصادية + الحياة السياسية والإدارية في مصر القديمة'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:9, a:['إنجليزي','Unit 3: Truth vs. Lies + القصة (فصل 3) + Unit 4: Save and Shine + القصة (فصل 4)'], b:['عربي','من أجل حياة كريمة (نص قرآني) + الاستعارة المكنية والتصريحية + قصة (فصول 12-13) + تكنولوجيا المعلومات + ابدأ بنفسك + أدب صدر الإسلام + قصة (14-15)'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:10, a:['رياضيات','تطبيقات التشابه في الدائرة + المستقيمات المتوازية والأجزاء المتناسبة + منصفا الزاوية والأجزاء المتناسبة + الزاوية الموجهة + القياس الستيني والدائري'], b:['علوم','تأثير الضغط المائي + التوازن البيئي واستدامة الحياة المائية + مكونات وطبقات الغلاف الجوي + التفاعلات الكيميائية فيه'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:11, a:['تاريخ','الحياة الاجتماعية والدينية والثقافية في مصر القديمة'], b:['إنجليزي','Unit 5: Using Technology at Schools + القصة (فصل 5)'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:12, a:['عربي','آداب صناعة الكتاب + الأدب الأموي + النحو: اسم الفاعل والمفعول + قصة (16)'], b:['رياضيات','الدوال المثلثية + الزوايا المنتسبة + التمثيل البياني + إيجاد قياس زاوية'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:13, a:['علوم','العوامل الفيزيائية وتأثيرها في الغلاف الجوي + دور العلم في استدامته'], b:['تاريخ','حضارة بلاد العراق القديم + حضارة فينيقيا'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
- {d:14, a:['إنجليزي','Unit 6: Job Hunting + القصة (فصل 6) + مراجعة'], b:['تاريخ','الحضارة اليونانية + مصر تحت حكم البطالمة + الحضارة الرومانية ومصر تحت حكم الرومان'],
-    g:['ألماني','مراجعة: كلمات الوحدات 1-4 + قواعد أساسية'], n:['برمجة (نظري)','مراجعة الوحدات 1-13'], p:['برمجة (عملي)','مراجعة تمارين QUREO']},
+ {d:1, a:['عربي','النحو: الأفعال الناقصة (كان وأخواتها) + النحو: اسم الفاعل واسم المفعول + البلاغة: التشبيه والحقيقة والمجاز + البلاغة: الاستعارة المكنية والتصريحية + الأدب: الجاهلي وصدر الإسلام والأموي'],
+      b:['رياضيات','الأعداد المركبة + نوع جذري المعادلة التربيعية + العلاقة بين جذري المعادلة ومعاملاتها + إشارة الدالة + متباينات الدرجة الثانية'],
+      g:['ألماني','Lektion 1A-1E: التحية والتعريف بالنفس + Lektion 2A-2E: الأسرة والسكن والأرقام']},
+ {d:2, a:['علوم','الغلاف المائي وخواص الماء + المحاليل المائية وخواصها + الأهمية البيولوجية للماء والتكيفات في البيئة المائية + تأثير غازات الهواء الجوي والضوء والإشعاع الشمسي'],
+      b:['فلسفة','التفكير الإنساني وأساليبه + الفلسفة والدين والعلم + التفكير الناقد والإبداعي + نشأة الفلسفة وتعريفاتها ومباحثها + أهمية الفلسفة والموقف الفلسفي وخصائصه'],
+      n:['برمجة (نظري)','و1: المعلومات والوسائط + و2: البيانات الشخصية وحقوق الملكية الفكرية + و3: أمن المعلومات والتشفير']},
+ {d:3, a:['إنجليزي','Unit 1: Egypt\'s Heritage + Unit 2: Hands Help, Hearts Care + Unit 3: Truth vs. Lies + القصة: الفصول 1-3'],
+      b:['تاريخ','الحضارة والتاريخ ومصادرها وعوامل قيامها + ملامح من تاريخ مصر القديمة + الحياة السياسية والإدارية في مصر القديمة + حضارة بلاد العراق القديم + حضارة فينيقيا'],
+      p:['برمجة (عملي)','تمارين QUREO: المعلومات والوسائط + البيانات الشخصية + أمن المعلومات والشبكات']},
+ {d:4, a:['عربي','النصوص: مكارم الأخلاق وحاتم الطائي + النصوص: شباب تسامى والعفو مأمول + النصوص: من أجل حياة كريمة وابدأ بنفسك وقيم اجتماعية + قصة عنترة: الفصول 1-8 + قصة عنترة: الفصول 9-16 + التعبير والقراءة'],
+      b:['رياضيات','تشابه المضلعات والمثلثات والنسبة بين المساحتين + تطبيقات التشابه في الدائرة + المستقيمات المتوازية والأجزاء المتناسبة + الزاوية الموجهة والقياس الستيني والدائري + الدوال المثلثية والزوايا المنتسبة + التمثيل البياني وإيجاد قياس زاوية'],
+      g:['ألماني','Lektion 3A-3E: الشراء والأسعار والتفضيلات + Lektion 4A-4E: السكن والأثاث والأرقام حتى المليون']},
+ {d:5, a:['علوم','مكونات وطبقات الغلاف الجوي والتفاعلات الكيميائية فيه + تأثير الضغط المائي + العوامل الفيزيائية وتأثيرها + التوازن البيئي واستدامة الحياة'],
+      b:['إنجليزي','Unit 4: Save and Shine + Unit 5: Using Technology at Schools + Unit 6: Job Hunting + القصة: الفصول 4-6 + مراجعة عامة'],
+      n:['برمجة (نظري)','و6: التناظري والرقمي والنظام الثنائي + و8: الشبكات والإنترنت + و13: الذكاء الاصطناعي التوليدي']},
 ];
 const SUBJ = {
  'عربي':   {c:'var(--ar)',   i:'i-book'},
@@ -888,15 +884,52 @@ const SUBJ = {
  'برمجة (عملي)':  {c:'var(--prog2)', i:'i-term'}
 };
 const LIGHT = ['g','n','p'];
-const PARTS = {s:'شرح · ساعة ونص', h:'حل · ساعة'};
+const PARTS = {s:'مراجعة', h:'حل'};
 const LENS = [15,25,45,50,60,90];
 const SELS = [{side:'a',part:'s'},{side:'a',part:'h'},{side:'b',part:'s'},{side:'b',part:'h'}];
-const PART_MIN = {s:90, h:60};
+const PART_MIN = {s:90, h:90};
+/* ---------- جدول اليوم بالساعة ---------- */
+const DAY_PLAN = [
+  {t:'a', p:'s', min:90},
+  {brk:20},
+  {t:'a', p:'h', min:90},
+  {brk:50, name:'بريك وغدا'},
+  {t:'b', p:'s', min:90},
+  {brk:20},
+  {t:'b', p:'h', min:90},
+  {brk:20},
+  {t:'l', min:70},
+  {brk:20},
+  {t:'q', min:60}
+];
+function startMinutes(){ const m = /^(\d{1,2}):(\d{2})$/.exec(S.time || ''); return m ? (Number(m[1])*60 + Number(m[2])) : 9*60; }
+function minLabel(mins){ mins = ((Math.round(mins)%1440)+1440)%1440; const h = Math.floor(mins/60), m = mins%60, ap = h<12?'ص':'م'; let hh = h%12; if(hh===0) hh=12; return hh+':'+pad(m)+' '+ap; }
+function dayBlocks(){ let t = startMinutes(); return DAY_PLAN.map(b=>{ const dur = b.brk || b.min; const o = Object.assign({}, b, {from:t, to:t+dur, dur:dur}); t += dur; return o; }); }
+function blockAt(kind, part){ return dayBlocks().filter(x=> x.t===kind && (!part || x.p===part))[0] || null; }
+function lightName(day){ const p = PLAN[day-1]; for(let i=0;i<LIGHT.length;i++){ if(p[LIGHT[i]]) return p[LIGHT[i]][0]; } return ''; }
+function studyMinutes(){ return DAY_PLAN.reduce((n,b)=> n + (b.brk?0:b.min), 0); }
+function breakMinutes(){ return DAY_PLAN.reduce((n,b)=> n + (b.brk||0), 0); }
+function fmtHours(mins){
+  const h = Math.floor(mins/60), m = Math.round(mins%60);
+  const hu = h===1?'ساعة':h===2?'ساعتين':(h<=10?'ساعات':'ساعة');
+  const mu = m===1?'دقيقة':m===2?'دقيقتين':(m<=10?'دقايق':'دقيقة');
+  return [h?h+' '+hu:'', m?m+' '+mu:''].filter(Boolean).join(' و');
+}
+function lessonsHtml(topic, from, to){
+  const items = String(topic).split(' + ').filter(Boolean);
+  if(items.length < 2 || to <= from) return '<div class="stopic">'+topic+'</div>';
+  const n = items.length, step = (to-from)/n;
+  return '<div class="lessons">' + items.map((x,i)=>{
+    const a = Math.round(from + i*step), b = Math.round(from + (i+1)*step);
+    return '<div class="lrow"><span class="lth">'+minLabel(a)+' – '+minLabel(b)+'</span><span class="ltx">'+x+'</span></div>';
+  }).join('') + '</div>';
+}
+
 
 /* ---------- حالة محفوظة ---------- */
 const KEY = 'study-plan.v1';
 const todayISO = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
-const defState = () => ({start:todayISO(), theme:'dark', done:{}, notes:{}, acc:{}, len:50, sel:0, filter:'all',
+const defState = () => ({start:todayISO(), theme:'dark', done:{}, notes:{}, acc:{}, time:'09:00', len:90, sel:0, filter:'all',
   cycles:{date:todayISO(), n:0, focus:0, brk:0}});
 let S;
 try { S = Object.assign(defState(), JSON.parse(localStorage.getItem(KEY)||'{}')); } catch(e){ S = defState(); }
@@ -915,13 +948,18 @@ if(typeof S.tsel !== 'number'){
   S.tsel = _i < 0 ? 0 : _i;
 }
 function save(){ try{ const out = Object.assign({}, S); delete out.filter; delete out.tsel; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
-/* ترحيل مرة واحدة لكل جهاز: تاريخ بداية قديم (نسخة الـ20 يوم) يتحوّل تلقائيًا لـ17 ديسمبر 2026 */
+/* ترحيل مرة واحدة لكل جهاز: نسخة 5 أيام المراجعة تبدأ 26 ديسمبر 2026 ووقت البداية 9 الصبح */
 (function(){
-  var MKEY = 'study-plan.start.migrated.dec17';
+  var MKEY = 'study-plan.start.migrated.dec26';
   try{
     if(!localStorage.getItem(MKEY)){
-      var TARGET = '2026-12-17';
-      if(!S.start || String(S.start) < TARGET){ S.start = TARGET; save(); }
+      S.start = '2026-12-26';
+      S.time = '09:00';
+      S.len = 90;
+      S.done = {};
+      S.notes = {};
+      S.cycles = {date:todayISO(), n:0, focus:0, brk:0};
+      save();
       localStorage.setItem(MKEY, '1');
     }
   }catch(e){}
@@ -939,8 +977,9 @@ const dayKey = (d,side,p) => d+side+p;
 const ic = id => '<svg class="ic"><use href="#'+id+'"/></svg>';
 function mainTicks(d){ let n=0; ['a','b'].forEach(s=>['s','h'].forEach(p=>{ if(S.done[dayKey(d,s,p)]) n++; })); return n; }
 function lightTicks(d){ let n=0; LIGHT.forEach(s=>['s','h'].forEach(p=>{ if(S.done[dayKey(d,s,p)]) n++; })); return n; }
-function dayTicks(d){ return mainTicks(d) + lightTicks(d); }
-function dayDone(d){ return dayTicks(d)===10; }
+function dayTicks(d){ let n = mainTicks(d) + lightTicks(d); if(S.done[d+'q']) n++; return n; }
+function dayTotal(d){ const p = PLAN[d-1]; let n = 4; LIGHT.forEach(s=>{ if(p[s]) n += 2; }); return n + 1; }
+function dayDone(d){ return dayTicks(d) === dayTotal(d); }
 function startDate(){ const [y,m,dd]=S.start.split('-').map(Number); return new Date(y,m-1,dd); }
 function dateOfDay(d){ const s=startDate(); s.setDate(s.getDate()+d-1); return s; }
 function todayIndex(){
@@ -974,10 +1013,12 @@ function subjCard(day, side, withChip){
   const meta = SUBJ[name] || {c:'var(--brand)', i:'i-book'};
   const wrap = el('div','subj');
   wrap.style.setProperty('--c', meta.c);
+  const bS = blockAt(side,'s'), bH = blockAt(side,'h');
   const parts = ['s','h'].map(p=>{
-    const k = dayKey(day, side, p), on = !!S.done[k];
+    const k = dayKey(day, side, p), on = !!S.done[k], b = (p==='s'?bS:bH);
     return '<button class="part '+(on?'done':'')+'" data-k="'+k+'" aria-pressed="'+on+'">'+
-           '<span class="box">'+ic('i-check')+'</span>'+PARTS[p]+'</button>';
+           '<span class="box">'+ic('i-check')+'</span>'+
+           '<span class="plab">'+PARTS[p]+(b?'<span class="pt">'+minLabel(b.from)+' – '+minLabel(b.to)+'</span>':'')+'</span></button>';
   }).join('');
   wrap.innerHTML =
     '<div class="shead">'+
@@ -987,7 +1028,7 @@ function subjCard(day, side, withChip){
         (withChip?'<div class="tiny muted">اليوم '+day+'</div>':'')+
       '</div>'+
     '</div>'+
-    '<div class="stopic">'+topic+'</div>'+
+    lessonsHtml(topic, bS?bS.from:0, bS?bS.to:0) +
     '<div class="parts">'+parts+'</div>';
   wrap.querySelectorAll('.part').forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.k;
@@ -1005,6 +1046,7 @@ function lightCard(day, side, withChip){
   const meta = SUBJ[name] || {c:'var(--brand-ink)', i:'i-book'};
   const ks = dayKey(day, side, 's'), kh = dayKey(day, side, 'h');
   const onS = !!S.done[ks], onH = !!S.done[kh], on = onS && onH;
+  const bL = blockAt('l');
   const w = el('div','light'+(on?' done':''));
   w.style.setProperty('--c', meta.c);
   w.innerHTML =
@@ -1012,9 +1054,10 @@ function lightCard(day, side, withChip){
     '<div class="lbody">'+
       '<div class="lname">'+name+(withChip?'<span class="ltag">مش في المجموع</span>':'')+'</div>'+
       '<div class="ltopic">'+topic+'</div>'+
+      (bL?'<div class="ltime">'+minLabel(bL.from)+' – '+minLabel(bL.to)+'</div>':'')+
     '</div>'+
     '<div class="lparts">'+
-      '<button type="button" class="lpart'+(onS?' on':'')+'" data-k="'+ks+'" aria-pressed="'+onS+'">'+ic('i-check')+'<span>شرح</span></button>'+
+      '<button type="button" class="lpart'+(onS?' on':'')+'" data-k="'+ks+'" aria-pressed="'+onS+'">'+ic('i-check')+'<span>مراجعة</span></button>'+
       '<button type="button" class="lpart'+(onH?' on':'')+'" data-k="'+kh+'" aria-pressed="'+onH+'">'+ic('i-check')+'<span>حل</span></button>'+
     '</div>';
   w.querySelectorAll('.lpart').forEach(b=>{
@@ -1028,16 +1071,43 @@ function lightCard(day, side, withChip){
   return w;
 }
 
+function quickExamCard(day, withChip){
+  const b = blockAt('q'); if(!b) return null;
+  const k = day+'q', on = !!S.done[k];
+  const w = el('div','light'+(on?' done':''));
+  w.style.setProperty('--c','var(--brand)');
+  w.innerHTML =
+    '<span class="licon">'+ic('i-fire')+'</span>'+
+    '<div class="lbody">'+
+      '<div class="lname">امتحان سريع على مادتين النهاردة'+(withChip?'<span class="ltag">آخر اليوم</span>':'')+'</div>'+
+      '<div class="ltopic">حل أسئلة من امتحانات سابقة على مادتين النهاردة</div>'+
+      '<div class="ltime">'+minLabel(b.from)+' – '+minLabel(b.to)+'</div>'+
+    '</div>'+
+    '<div class="lparts">'+
+      '<button type="button" class="lpart'+(on?' on':'')+'" data-k="'+k+'" aria-pressed="'+on+'">'+ic('i-check')+'<span>خلص</span></button>'+
+    '</div>';
+  w.querySelectorAll('.lpart').forEach(b2=>{
+    b2.addEventListener('click', ()=>{
+      if(S.done[k]) delete S.done[k]; else S.done[k] = true;
+      save(); renderAll();
+      if(S.done[k]) toast('تمام، اتسجلت');
+    });
+  });
+  return w;
+}
+
 function lightsRow(day, withChip){
   const row = el('div','lights');
   LIGHT.forEach(side=>{ const c = lightCard(day, side, withChip); if(c) row.appendChild(c); });
+  const q = quickExamCard(day, withChip); if(q) row.appendChild(q);
   return row;
 }
 
 function renderHero(){
   const ti = clampDay(todayIndex());
   const ticks = PLAN.reduce((n,p)=>n+dayTicks(p.d),0);
-  const pct = Math.round(ticks/200*100);
+  const total = PLAN.reduce((n,p)=>n+dayTotal(p.d),0);
+  const pct = total ? Math.round(ticks/total*100) : 0;
   setRing($('#heroArc'), pct);
   $('#heroPct').textContent = pct+'%';
   $('#heroDay').textContent = 'اليوم '+ti+' من '+PLAN.length;
@@ -1060,7 +1130,7 @@ function renderToday(){
   box.appendChild(subjCard(ti,'b'));
   box.appendChild(lightsRow(ti, true));
   const t = dayTicks(ti);
-  $('#todayHint').textContent = (t===0 ? 'لسه ما بدأتش' : t===10 ? 'خلصت يوم '+ti : t+' من 10 خلصوا') + (function(){ const n = lateItems().length; return n ? ' · و'+n+' حاجة متأخرة تحت' : ''; })();
+  $('#todayHint').textContent = (t===0 ? 'لسه ما بدأتش' : t===dayTotal(ti) ? 'خلصت يوم '+ti : t+' من '+dayTotal(ti)+' خلصوا') + (function(){ const n = lateItems().length; return n ? ' · و'+n+' حاجة متأخرة تحت' : ''; })();
   const cur = SELS[S.tsel||0];
   const subjSeg = $('#tSubjSeg'); subjSeg.innerHTML='';
   ['a','b'].forEach(side=>{
@@ -1072,7 +1142,7 @@ function renderToday(){
   const partSeg = $('#tPartSeg'); partSeg.innerHTML='';
   ['s','h'].forEach(part=>{
     const idx = SELS.findIndex(x=>x.side===cur.side && x.part===part);
-    const b = el('button', cur.part===part?'on':'', part==='s'?'شرح':'حل');
+    const b = el('button', cur.part===part?'on':'', PARTS[part]);
     b.addEventListener('click',()=>{ S.tsel = idx; save(); renderToday(); updateTimerUI(); });
     partSeg.appendChild(b);
   });
@@ -1133,27 +1203,22 @@ const breakFor = m => clamp(Math.round(m*0.2),3,20);
 function renderPlanToday(){
   const ti = clampDay(todayIndex());
   const p = PLAN[ti-1];
-  const hm = /^(\d{1,2}):(\d{2})$/.exec(S.time || '');
-  let t;
-  if(hm){ t = new Date(); t.setHours(Number(hm[1]), Number(hm[2]), 0, 0); }
-  else { t = new Date(); t.setMinutes(0,0,0); t.setHours(t.getHours()+1); }
+  const blocks = dayBlocks();
+  const end = blocks.length ? blocks[blocks.length-1].to : startMinutes();
   const hint = document.getElementById('planTodayHint');
-  if(hint) hint.textContent = hm
-    ? 'اليوم بيبدأ ' + fmtTime(t) + ' وبيتقسم كده (شرح، بريك، حل):'
-    : 'لو بدأت دلوقتي، اليوم بيتقسم كده (شرح، بريك، حل):';
-  const rows = [];
-  [0,1].forEach(i=>{
-    const s = i===0?p.a:p.b;
-    rows.push(['شرح '+s[0], 90, t]); t = new Date(t.getTime()+90*60000);
-    const brk = breakFor(90);
-    rows.push(['بريك', brk, t]); t = new Date(t.getTime()+brk*60000);
-    rows.push(['حل '+s[0], 60, t]); t = new Date(t.getTime()+60*60000);
-    if(i===0){ rows.push(['بريك طويل', 20, t]); t = new Date(t.getTime()+20*60000); }
-  });
-  $('#planToday').innerHTML = rows.map(r=>{
-    const brk = r[0].indexOf('بريك') === 0;
-    return '<div class="planline'+(brk?' brk':'')+'"><span class="pd"></span><span class="pl">'+r[0]+'</span>'+
-      '<b>'+fmtTime(r[2])+' <span class="muted tiny">· '+r[1]+'د</span></b></div>';
+  if(hint) hint.textContent = 'اليوم من ' + minLabel(startMinutes()) + ' لـ ' + minLabel(end) + ' · ' +
+    fmtHours(studyMinutes()) + ' مذاكرة + ' + fmtHours(breakMinutes()) + ' بريك. غيّر وقت البداية من الإعدادات والمواعيد كلها بتتحرك.';
+  const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
+  $('#planToday').innerHTML = blocks.map(b=>{
+    const isBrk = !!b.brk;
+    let label;
+    if(isBrk) label = b.name || 'بريك';
+    else if(b.t==='l') label = 'مراجعة خفيفة: ' + lightName(ti);
+    else if(b.t==='q') label = 'امتحان سريع على مادتين النهاردة';
+    else label = (b.p==='s' ? 'مراجعة ' : 'حل أسئلة ') + p[b.t][0];
+    const cur = nowMin >= b.from && nowMin < b.to;
+    return '<div class="planline'+(isBrk?' brk':'')+(cur?' now':'')+'"><span class="pd"></span><span class="pl">'+label+'</span>'+
+      '<b>'+minLabel(b.from)+' – '+minLabel(b.to)+' <span class="muted tiny">· '+b.dur+'د</span></b></div>';
   }).join('');
 }
 
@@ -1185,9 +1250,10 @@ function renderHeat(){
   const box = document.getElementById('heatMap'); if(!box) return;
   box.innerHTML = PLAN.map(p=>{
     const t = dayTicks(p.d);
-    const lv = t===0 ? 0 : Math.max(1, Math.round(t/10*4));
+    const dtot = dayTotal(p.d);
+    const lv = t===0 ? 0 : Math.max(1, Math.round(t/dtot*4));
     const isNow = p.d === clampDay(todayIndex());
-    return '<div class="hc l'+lv+(isNow?' now':'')+'" title="يوم '+p.d+' · '+t+' من 10'+(isNow?' · النهاردة':'')+'"><span>'+p.d+'</span></div>';
+    return '<div class="hc l'+lv+(isNow?' now':'')+'" title="يوم '+p.d+' · '+t+' من '+dtot+(isNow?' · النهاردة':'')+'"><span>'+p.d+'</span></div>';
   }).join('');
 }
 
@@ -1302,8 +1368,8 @@ function updateTimerUI(){
   const tog = T.running ? 'إيقاف مؤقت' : 'كمّل';
   if(C.tog !== tog){ $('#fToggle').textContent = tog; C.tog = tog; }
   const p = PLAN[clampDay(todayIndex())-1]; const sel = SELS[S.tsel||0];
-  $('#fSubj').textContent = p[sel.side][0] + ' · ' + (sel.part==='s'?'شرح':'حل') + ' · ' + p[sel.side][1];
-  document.title = TITLE_ALERT ? TITLE_ALERT : (T.running ? (mmss(left)+' · '+(T.mode==='study'?'مذاكرة':'بريك')) : 'خطة المذاكرة · 14 يوم');
+  $('#fSubj').textContent = p[sel.side][0] + ' · ' + PARTS[sel.part] + ' · ' + p[sel.side][1];
+  document.title = TITLE_ALERT ? TITLE_ALERT : (T.running ? (mmss(left)+' · '+(T.mode==='study'?'مذاكرة':'بريك')) : 'خطة المذاكرة · 5 أيام مراجعة');
   const tn = document.querySelector('#nav .navbtn[data-go="timer"]'); if(tn) tn.classList.toggle('run', T.running);
 }
 
@@ -1379,8 +1445,8 @@ function renderLate(){
     const rows = g.items.map(it=>{
       const col = (SUBJ[it.name]||{}).c || 'var(--brand)';
       const on = !!S.done[it.k];
-      const lab = it.part==='x' ? it.name + (it.part2==='h' ? ' · حل' : ' · شرح')
-        : (it.part==='s' ? 'شرح · ساعة ونص' : 'حل · ساعة') + ' · ' + it.name;
+      const lab = it.part==='x' ? it.name + (it.part2==='h' ? ' · حل' : ' · مراجعة')
+        : (it.part==='s' ? 'مراجعة · ساعة ونص' : 'حل · ساعة ونص') + ' · ' + it.name;
       return '<button type="button" class="lateitem' + (on?' done':'') + '" style="--c:' + col + '" data-k="' + it.k + '" aria-pressed="' + on + '">' +
         '<span class="box"><svg class="ic"><use href="#i-check"/></svg></span>' +
         '<span class="lm"><b>' + lab + '</b><span>' + it.topic + '</span></span></button>';
@@ -1514,7 +1580,7 @@ window.addEventListener('scroll', ()=>{
 applyTheme();
 applyLayout();
 $('#startDate').value = S.start;
-$('#startTime').value = S.time || '16:00';
+$('#startTime').value = S.time || '09:00';
 $('#rollToggle').checked = S.rollover !== false;
 document.querySelectorAll('#filters .fbtn').forEach(b=>b.classList.toggle('on', b.dataset.f===S.filter));
 renderAll();
@@ -1525,7 +1591,7 @@ const REM_MIN = 30;
 const PAGE_TITLE = document.title;
 let bannerClosed = false;
 function startAtToday(){
-  const parts = String(S.time||'16:00').split(':');
+  const parts = String(S.time||'09:00').split(':');
   const d = new Date(); d.setHours(Number(parts[0])||0, Number(parts[1])||0, 0, 0); return d;
 }
 function fmtClock(d){ let h=d.getHours(); const m=pad(d.getMinutes()); const ap=h<12?'ص':'م'; let hh=h%12; if(hh===0) hh=12; return hh+':'+m+' '+ap; }

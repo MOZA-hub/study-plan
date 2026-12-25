@@ -1,7 +1,7 @@
 {
-  "name": "خطة المذاكرة · 20 يوم",
+  "name": "خطة المذاكرة · 5 أيام مراجعة",
   "short_name": "خطة المذاكرة",
-  "description": "خطة مذاكرة 20 يوم لأولى ثانوي: مادتين كل يوم، مع الألماني والبرمجة، مؤقت للمذاكرة، وتتبع للتقدم.",
+  "description": "خطة مراجعة 5 أيام لأولى ثانوي (26-30 ديسمبر): مادتين كاملين كل يوم، 8 ساعات و10 دقايق مذاكرة، وكل درس بميعاده.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,9 +11,28 @@
   "background_color": "#050b08",
   "theme_color": "#050b08",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
