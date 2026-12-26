@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v21';
+const VERSION = 'sp-v22';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -10,7 +10,8 @@ const SHELL = [
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './videos.json'
 ];
 
 self.addEventListener('install', e => {
