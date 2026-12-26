@@ -723,6 +723,16 @@ body{padding-bottom:0}
       <p class="tiny" id="startNote" style="margin-top:8px">—</p>
     </div>
 
+    <div class="card aid" style="margin-top:14px" id="prayerCard">
+      <h3><svg class="ic"><use href="#i-moon"/></svg> مواعيد الصلوات · القاهرة</h3>
+      <p class="tiny" id="prNext" style="margin:6px 0 10px">—</p>
+      <div id="prList"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn ghost" type="button" id="prBell">فعّل تنبيه الصلاة</button>
+      </div>
+      <p class="tiny muted" style="margin-top:8px">المواعيد من Aladhan API بطريقة الهيئة المصرية العامة للمساحة، وبتتحفظ على الجهاز فبتفضل موجودة من غير نت.</p>
+    </div>
+
     <div class="sect"><h2>المرحلة والامتحانات</h2><span class="ln"></span></div>
     <div class="card aid" id="phaseCard">
       <h3><svg class="ic"><use href="#i-cal"/></svg> <span id="phaseName">—</span></h3>
@@ -2904,6 +2914,126 @@ if('serviceWorker' in navigator){
   };
   if(document.readyState === 'complete') bootSW(); else window.addEventListener('load', bootSW);
 }
+
+/* ---------- مواعيد الصلوات (القاهرة) ---------- */
+const PRAY = [
+  {k:'Fajr', n:'الفجر'}, {k:'Sunrise', n:'الشروق'}, {k:'Dhuhr', n:'الظهر'},
+  {k:'Asr', n:'العصر'}, {k:'Maghrib', n:'المغرب'}, {k:'Isha', n:'العشاء'}
+];
+function prCache(){ if(!S.prayers || typeof S.prayers!=='object') S.prayers = {}; return S.prayers; }
+function prClean(t){ return String(t||'').replace(/\s*\(.*\)\s*$/,'').trim(); }
+function prFetchMonth(y,m){
+  const url = 'https://api.aladhan.com/v1/calendarByCity/'+y+'/'+m+'?city=Helwan&country=Egypt&method=5';
+  return fetch(url, {cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(!d || !d.data || !d.data.length) throw new Error('bad');
+    const out = {};
+    d.data.forEach(row=>{
+      const g = row.date.gregorian.date;            /* dd-mm-yyyy */
+      const parts = g.split('-');
+      const key = parts[2]+'-'+parts[1]+'-'+parts[0];
+      const t = {};
+      PRAY.forEach(p=>{ t[p.k] = prClean(row.timings[p.k]); });
+      out[key] = t;
+    });
+    prCache()[y+'-'+m] = out;
+    prCache()['ts-'+y+'-'+m] = todayISO();
+    save();
+    return out;
+  });
+}
+function prEnsure(){
+  const now = new Date();
+  const list = [[now.getFullYear(), now.getMonth()+1]];
+  const nx = new Date(now.getFullYear(), now.getMonth()+1, 1);
+  list.push([nx.getFullYear(), nx.getMonth()+1]);
+  const c = prCache();
+  return Promise.all(list.map(([y,m])=>{
+    const fresh = c['ts-'+y+'-'+m] === todayISO();
+    if(c[y+'-'+m] && fresh) return Promise.resolve();
+    return prFetchMonth(y,m).catch(()=>{});
+  }));
+}
+function prToday(){
+  const c = prCache(), k = todayISO();
+  for(const key in c){ if(c[key] && typeof c[key]==='object' && c[key][k]) return c[key][k]; }
+  return null;
+}
+function prMin(t){ const p = String(t).split(':'); return (+p[0])*60 + (+p[1]); }
+function prNowMin(){ const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; }
+function prNext(){
+  const t = prToday(); if(!t) return null;
+  const cur = prNowMin();
+  for(const p of PRAY){
+    const m = prMin(t[p.k]);
+    if(m > cur) return {p:p, at:m, inMin: Math.round(m - cur)};
+  }
+  return null;
+}
+function renderPrayers(){
+  const box = document.getElementById('prList'); if(!box) return;
+  const t = prToday();
+  const nx = prNext();
+  const line = document.getElementById('prNext');
+  if(!t){
+    box.innerHTML = '<p class="tiny muted">بنحمّل مواعيد النهاردة… لو مفيش نت هتظهر أول ما النت يرجع.</p>';
+    if(line) line.textContent = '—';
+    return;
+  }
+  if(line){
+    line.textContent = nx
+      ? ('الصلاة الجاية: ' + nx.p.n + ' ' + minLabel(nx.at) + ' · بعد ' + (nx.inMin < 60 ? nx.inMin + ' دقيقة' : Math.floor(nx.inMin/60) + ' س و ' + (nx.inMin%60) + ' د'))
+      : 'خلصت صلوات النهاردة — ربنا يتقبل 🤍';
+  }
+  box.innerHTML = PRAY.map(p=>{
+    const on = nx && nx.p.k === p.k;
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">'+
+      '<span style="font-weight:'+(on?'800':'600')+';color:'+(on?'var(--brand)':'var(--ink)')+'">'+p.n+(on?' ← الجاية':'')+'</span>'+
+      '<b style="font-variant-numeric:tabular-nums">'+minLabel(prMin(t[p.k]))+'</b></div>';
+  }).join('');
+}
+function prNotify(p){
+  const title = 'وقت صلاة ' + p.n;
+  const body = 'أذان ' + p.n + ' دلوقتي — القاهرة';
+  try{
+    if(navigator.vibrate){ navigator.vibrate([400,200,400]); }
+  }catch(e){}
+  try{ beep(); }catch(e){}
+  toast('🕌 ' + title + ' — ' + body, 15000);
+  try{
+    if(window.Notification && Notification.permission === 'granted'){
+      new Notification(title, {body: body, icon: 'icon-192.png', tag: 'prayer-'+p.k});
+    }
+  }catch(e){}
+}
+function prAlertTick(){
+  const t = prToday(); if(!t) return;
+  if(!S.prAlerted || S.prAlerted.date !== todayISO()) S.prAlerted = {date: todayISO(), done: {}};
+  const cur = prNowMin();
+  PRAY.forEach(p=>{
+    const m = prMin(t[p.k]);
+    if(cur >= m && cur - m <= 2 && !S.prAlerted.done[p.k]){
+      S.prAlerted.done[p.k] = true; save(); prNotify(p);
+    }
+  });
+}
+function bindPrayers(){
+  const b = document.getElementById('prBell');
+  if(b) b.addEventListener('click', ()=>{
+    if(!window.Notification){ toast('المتصفح ده مش بيدعم الإشعارات، هينبهك جوه الصفحة'); return; }
+    if(Notification.permission === 'granted'){ toast('التنبيه شغال ✓'); return; }
+    askPermission().then(p=>{
+      toast(p === 'granted' ? 'تمام — هيوصلك إشعار مع كل صلاة' : 'هينبهك جوه الصفحة بصوت واهتزاز');
+    });
+  });
+  renderPrayers();
+  prEnsure().then(renderPrayers).catch(()=>{});
+  setInterval(renderPrayers, 30000);
+  setInterval(prAlertTick, 20000);
+  prAlertTick();
+}
+
+/* تشغيل مواعيد الصلوات */
+try{ bindPrayers(); }catch(e){ console.error('prayers', e); }
 
 </script>
 </body>
