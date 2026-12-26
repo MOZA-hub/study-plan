@@ -731,6 +731,10 @@ body{padding-bottom:0}
     </div>
 
     <div class="quick">
+      <a class="qcard" href="https://tmr2.pages.dev" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+        <span class="qi"><svg class="ic"><use href="#i-clock"/></svg></span>
+        <span><b>التايمر</b><span>يفتح في تاب جديد</span></span>
+      </a>
       <button class="qcard" data-go="timer">
         <span class="qi"><svg class="ic"><use href="#i-play"/></svg></span>
         <span><b>ابدأ جلسة مذاكرة</b><span>تايمر بالبريك المحسوب لوحده</span></span>
@@ -757,6 +761,12 @@ body{padding-bottom:0}
 
   <section class="view" id="v-timer">
     <div class="sect"><h2>التايمر</h2><span class="hint">البريك بيتحسب لوحده من وقت المذاكرة</span><span class="ln"></span></div>
+    <section class="card" id="stCard" style="margin-bottom:14px">
+      <h3 style="margin:0 0 6px"><svg class="ic"><use href="#i-clock"/></svg> التايمر</h3>
+      <p class="tiny muted" style="margin:0 0 12px">التايمر بتاعك زي ما هو — بيفتح في تاب جديد. مدة الجلسة، الاهتزاز، الشاشة المفتوحة، وضغطتين لملء الشاشة.</p>
+      <a href="https://tmr2.pages.dev" target="_blank" rel="noopener" class="btn primary" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">افتح التايمر ↗</a>
+      <p class="tiny muted" style="margin:10px 0 0">لو مش فاتح معاك، اللينك: tmr2.pages.dev</p>
+    </section>
     <section class="card timer">
       <div class="tring">
         <svg class="ring" viewBox="0 0 220 220">
@@ -787,32 +797,7 @@ body{padding-bottom:0}
       </div>
     </section>
 
-    <section class="card" id="stCard" style="margin-top:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <h3 style="margin:0">Study Timer</h3>
-        <span class="tiny muted">دبل كليك = ملء الشاشة</span>
-      </div>
-      <div id="stTime" style="font-size:58px;font-weight:800;text-align:center;margin:12px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:1px">25:00</div>
-      <div class="tiny muted" id="stState" style="text-align:center;margin-bottom:12px">جاهز</div>
-      <div class="seg" id="stDur" style="justify-content:center"></div>
-      <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px">
-        <label class="tiny" style="color:var(--ink)">مدة تانية (دقايق)</label>
-        <input type="number" id="stCustom" min="1" max="240" placeholder="٣٠" style="width:88px;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
-      </div>
-      <div style="display:flex;gap:10px;margin-top:14px">
-        <button class="btn primary" id="stToggle" type="button" style="flex:1">تشغيل</button>
-        <button class="btn ghost" id="stReset" type="button">تصفير</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
-        <label class="tiny" style="display:flex;align-items:center;justify-content:space-between;color:var(--ink)"><span>اهتزاز عند انتهاء الوقت</span><input type="checkbox" id="stVib" checked></label>
-        <label class="tiny" style="display:flex;align-items:center;justify-content:space-between;color:var(--ink)"><span>الشاشة تفضل مفتوحة</span><input type="checkbox" id="stWake" checked></label>
-      </div>
-      <div class="stats" style="margin-top:14px">
-        <div class="stat"><svg class="ic"><use href="#i-clock"/></svg><b id="stTotal">0:00</b><span>إجمالي المذاكرة</span></div>
-        <div class="stat"><svg class="ic"><use href="#i-fire"/></svg><b id="stCount">0</b><span>عدد الجلسات</span></div>
-      </div>
-      <p class="tiny muted" style="margin-top:8px">مسافة = تشغيل/إيقاف · R = تصفير إحصائيات النهاردة · العداد مستقل عن جدول المذاكرة، إنت اللي بتحدد مدته.</p>
-    </section>
+
 
     <div class="sect"><h2>يومك بالساعة</h2><span class="ln"></span></div>
     <div class="card aid">
@@ -2657,7 +2642,6 @@ function renderAll(){
   renderHero(); renderToday(); renderDays(); renderPlanToday(); renderPhase();
   renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); renderHours(); renderStart(); updateTimerUI();
 try{ stRender(); }catch(e){}
-try{ stRender(); }catch(e){}
 }
 
 /* ---------- أحداث ---------- */
@@ -2920,111 +2904,6 @@ if('serviceWorker' in navigator){
   };
   if(document.readyState === 'complete') bootSW(); else window.addEventListener('load', bootSW);
 }
-
-/* ---------- Study Timer (عداد مستقل) ---------- */
-const ST = { dur: 25, left: 25*60000, running:false, endsAt:0, wake:null, vib:true, lock:null };
-const ST_DURS = [15,25,45,60];
-function stLoad(){
-  const s = S.st || {};
-  ST.dur = s.dur || 25; ST.vib = s.vib !== false; ST.wake = s.wake !== false;
-  ST.left = ST.dur*60000;
-  if(!S.stDay || S.stDay.date !== todayISO()) S.stDay = {date: todayISO(), ms:0, count:0};
-}
-function stSave(){ S.st = {dur:ST.dur, vib:ST.vib, wake:ST.wake}; save(); }
-function stDay(){ if(!S.stDay || S.stDay.date !== todayISO()) S.stDay = {date: todayISO(), ms:0, count:0}; return S.stDay; }
-function stFmt(ms){ const t = Math.max(0, Math.round(ms/1000)); return Math.floor(t/60)+':'+pad(t%60); }
-function stRender(){
-  const t = document.getElementById('stTime'); if(!t) return;
-  const left = ST.running ? Math.max(0, ST.endsAt - Date.now()) : ST.left;
-  t.textContent = mmss(left);
-  const st = document.getElementById('stState');
-  if(st) st.textContent = ST.running ? 'شغال' : (ST.left < ST.dur*60000 ? 'متوقف' : 'جاهز');
-  const btn = document.getElementById('stToggle'); if(btn) btn.textContent = ST.running ? 'إيقاف' : 'تشغيل';
-  const d = stDay();
-  const live = ST.running ? (ST.dur*60000 - Math.max(0, ST.endsAt - Date.now())) : 0;
-  const tot = document.getElementById('stTotal'); if(tot) tot.textContent = stFmt(d.ms + live);
-  const c = document.getElementById('stCount'); if(c) c.textContent = d.count;
-  const vb = document.getElementById('stVib'); if(vb) vb.checked = ST.vib;
-  const wb = document.getElementById('stWake'); if(wb) wb.checked = ST.wake;
-  const seg = document.getElementById('stDur');
-  if(seg && !seg.dataset.built){
-    seg.dataset.built = '1';
-    ST_DURS.forEach(m=>{
-      const b = el('button', m===ST.dur?'on':'', m+'د');
-      b.type = 'button';
-      b.addEventListener('click', ()=>{
-        ST.dur = m; ST.running = false; ST.left = m*60000; stSave(); stRender();
-        seg.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-        toast('مدة الجلسة: '+m+' دقيقة');
-      });
-      seg.appendChild(b);
-    });
-  }
-}
-async function stWakeOn(){ if(!ST.wake || !('wakeLock' in navigator)) return; try{ ST.lock = await navigator.wakeLock.request('screen'); }catch(e){} }
-function stWakeOff(){ try{ if(ST.lock){ ST.lock.release(); ST.lock = null; } }catch(e){} }
-function stToggle(){
-  if(ST.running){ ST.left = Math.max(0, ST.endsAt - Date.now()); ST.running = false; stWakeOff(); stRender(); return; }
-  if(ST.left <= 0) ST.left = ST.dur*60000;
-  ST.endsAt = Date.now() + ST.left; ST.running = true; stWakeOn(); stRender();
-}
-function stDone(){
-  ST.running = false; ST.left = ST.dur*60000;
-  stDay().count += 1; stSave(); save(); stWakeOff();
-  if(ST.vib && navigator.vibrate){ try{ navigator.vibrate([300,150,300]); }catch(e){} }
-  try{ beep(); }catch(e){}
-  toast('خلصت جلسة ' + ST.dur + ' دقيقة 👌', 8000);
-  stRender(); renderHours();
-}
-function stTick(){
-  if(!ST.running) return;
-  const left = ST.endsAt - Date.now();
-  if(left <= 0){ stDone(); return; }
-  stDay().ms += 500;
-  if(Math.random() < 0.06) save();
-  stRender();
-}
-function stReset(){
-  S.stDay = {date: todayISO(), ms:0, count:0};
-  ST.running = false; ST.left = ST.dur*60000;
-  save(); stRender(); toast('اتصفّرت إحصائيات النهاردة');
-}
-function stFullscreen(){
-  const c = document.getElementById('stCard'); if(!c) return;
-  try{ if(document.fullscreenElement) document.exitFullscreen(); else if(c.requestFullscreen) c.requestFullscreen(); }catch(e){}
-}
-function bindStudyTimer(){
-  stLoad();
-  const t = document.getElementById('stToggle'); if(t) t.addEventListener('click', stToggle);
-  const r = document.getElementById('stReset'); if(r) r.addEventListener('click', stReset);
-  const v = document.getElementById('stVib'); if(v) v.addEventListener('change', ()=>{ ST.vib = v.checked; stSave(); });
-  const w = document.getElementById('stWake'); if(w) w.addEventListener('change', ()=>{ ST.wake = w.checked; stSave(); });
-  const cu = document.getElementById('stCustom');
-  if(cu) cu.addEventListener('change', ()=>{
-    const m = Math.max(1, Math.min(240, Math.round(+cu.value || 0)));
-    if(!m) return;
-    ST.dur = m; ST.running = false; ST.left = m*60000; stSave(); stRender();
-    const seg = document.getElementById('stDur'); if(seg) seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
-    toast('مدة الجلسة: '+m+' دقيقة');
-  });
-  const card = document.getElementById('stCard');
-  if(card){
-    card.addEventListener('dblclick', stFullscreen);
-    let lastTap = 0;
-    card.addEventListener('touchend', ()=>{ const now = Date.now(); if(now - lastTap < 350) stFullscreen(); lastTap = now; });
-  }
-  document.addEventListener('keydown', (e)=>{
-    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
-    if(tag === 'input' || tag === 'textarea') return;
-    if(e.code === 'Space'){ e.preventDefault(); stToggle(); }
-    else if(e.key === 'r' || e.key === 'R'){ e.preventDefault(); stReset(); }
-  });
-  setInterval(stTick, 500);
-  stRender();
-}
-
-/* تشغيل العداد بعد ما كل حاجة اتعرفت */
-try{ bindStudyTimer(); }catch(e){ console.error('timer', e); }
 
 </script>
 </body>
