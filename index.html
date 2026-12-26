@@ -713,6 +713,16 @@ body{padding-bottom:0}
       <p class="tiny" id="hNote" style="margin-top:8px">—</p>
     </div>
 
+    <div class="card aid" style="margin-top:14px">
+      <h3><svg class="ic"><use href="#i-clock"/></svg> وقت البداية</h3>
+      <p class="tiny">اختار الساعة اللي تحب تبدأ بيها المذاكرة. كل بلوكات اليوم بتتزحزح لوحدها بنفس الترتيب ونفس مدة كل درس، والاختيار بيتحفظ على الجهاز للأيام الجاية.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+        <input type="time" id="startTime" step="300" style="font:inherit;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+        <button type="button" id="startReset" style="font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)">الوقت الأصلي</button>
+      </div>
+      <p class="tiny" id="startNote" style="margin-top:8px">—</p>
+    </div>
+
     <div class="sect"><h2>المرحلة والامتحانات</h2><span class="ln"></span></div>
     <div class="card aid" id="phaseCard">
       <h3><svg class="ic"><use href="#i-cal"/></svg> <span id="phaseName">—</span></h3>
@@ -2021,7 +2031,71 @@ function dateOfWeekDay(i){
   return new Date(p[0], p[1]-1, p[2]);
 }
 const isoDate = d => [d.getFullYear(), pad(d.getMonth()+1), pad(d.getDate())].join('-');
-function itemsOf(di){ return WEEK[clamp(di,0,WEEK.length-1)].items; }
+/* ---------- وقت البداية اللي بيختاره ---------- */
+const HMIN = t => { const p = String(t).split(':'); return (+p[0])*60 + (+p[1]); };
+const HHMM = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
+function baseStart(items){ const f = items.find(i=>i.k==='s' && !i.exam) || items.find(i=>i.k!=='l'); return f ? HMIN(f.from) : 0; }
+function shiftDay(items){
+  if(!S.start) return items;
+  const delta = HMIN(S.start) - baseStart(items);
+  if(!delta) return items;
+  if(items.every(i=>i.k==='b')) return items;                 /* يوم امتحان */
+  const fixed = items.filter(i=>i.k==='l').map(i=>({a:HMIN(i.from), b:HMIN(i.to)})).sort((x,y)=>x.a-y.a);
+  const flow = items.filter(i=>{
+    if(i.k==='l' || i.k==='s') return true;
+    return (HMIN(i.to) - HMIN(i.from)) <= 45;                 /* الراحات الطويلة مش جزء من تدفق المذاكرة */
+  });
+  let t = HMIN(S.start), lastStudy = false;
+  const out = flow.map(it=>{
+    if(it.k==='l'){ lastStudy = false; return it; }
+    const dur = HMIN(it.to) - HMIN(it.from);
+    if(it.k==='s' && lastStudy) t += 15;                      /* بريك قصير لو بلوكين ورا بعض */
+    for(let g=0; g<6; g++){
+      let hit = null;
+      fixed.forEach(f=>{ if(t < f.b && t + dur > f.a) hit = f; });
+      if(!hit) break;
+      t = hit.b;
+    }
+    const from = t; t += dur;
+    lastStudy = (it.k==='s');
+    return Object.assign({}, it, {from: HHMM(from), to: HHMM(t)});
+  });
+  return out.slice().sort((x,y)=> HMIN(x.from) - HMIN(y.from));
+}
+let SHIFTED = {}, SHIFT_SIG = null;
+function itemsOf(di){
+  const i = clamp(di,0,WEEK.length-1);
+  const sig = S.start || '';
+  if(SHIFT_SIG !== sig){ SHIFTED = {}; SHIFT_SIG = sig; }
+  if(!SHIFTED[i]) SHIFTED[i] = shiftDay(WEEK[i].items);
+  return SHIFTED[i];
+}
+function renderStart(){
+  const inp = document.getElementById('startTime'); if(!inp) return;
+  const items = itemsOf(todayIdx());
+  const first = items.find(x=>x.k==='s');
+  const last = items.slice().reverse().find(x=>x.k==='s');
+  const cur = S.start || (first ? HHMM(HMIN(first.from)) : '');
+  if(document.activeElement !== inp) inp.value = cur;
+  const note = document.getElementById('startNote');
+  if(note && first && last){
+    let t = 'النهاردة: أول بلوك ' + minLabel(mins(first.from)) + ' · آخر بلوك يخلص ' + minLabel(mins(last.to));
+    if(mins(last.to) >= 1440) t += ' · اليوم طويل — المذاكرة بتخلص بعد منتصف الليل، لو تقدر تبدأ بدري شوية يبقى أريح.';
+    note.textContent = t;
+  }
+}
+function bindStart(){
+  const inp = document.getElementById('startTime');
+  if(inp){
+    inp.addEventListener('change', ()=>{
+      S.start = inp.value || null; save();
+      renderAll();
+      toast(S.start ? ('تمام — اليوم كله بقى يبدأ ' + minLabel(HMIN(S.start))) : 'رجّعت وقت البداية الأصلي');
+    });
+  }
+  const rs = document.getElementById('startReset');
+  if(rs) rs.addEventListener('click', ()=>{ S.start = null; save(); renderAll(); toast('رجّعت وقت البداية الأصلي'); });
+}
 function fmtHours(m){
   const h = Math.floor(m/60), mm = Math.round(m%60);
   const hu = h===1?'ساعة':h===2?'ساعتين':(h<=10?'ساعات':'ساعة');
@@ -2276,7 +2350,7 @@ function renderDays(){
     head.innerHTML =
       '<div class="dnum">'+dateOfWeekDay(di).getDate()+'</div>'+
       '<div class="daymeta"><b>'+w.name+'</b>'+
-        '<span>'+(lessons.length ? 'دروس: '+lessons.join(' · ') : 'فاضي من الدروس')+' — '+fmtHours(dayMin(di))+' مذاكرة</span></div>'+
+        '<span>'+(lessons.length ? 'دروس: '+lessons.join(' · ') : 'فاضي من الدروس')+' — '+fmtHours(dayMin(di))+' مذاكرة'+((function(){const f=itemsOf(di).find(x=>x.k!=='l');return f?(' · بيبدأ '+minLabel(mins(f.from))):'';})())+'</span></div>'+
       '<div class="mini">'+[0,1,2,3].map(i=>'<i class="'+(dayTicks(di)>i?'on':'')+'"></i>').join('')+'</div>'+
       '<span class="chev">'+ic('i-chev')+'</span>';
     const body = el('div','daybody');
@@ -2552,7 +2626,7 @@ function renderFormula(){
 function renderAll(){
   buildLessonPlan();
   renderHero(); renderToday(); renderDays(); renderPlanToday(); renderPhase();
-  renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); renderHours(); updateTimerUI();
+  renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); renderHours(); renderStart(); updateTimerUI();
 }
 
 /* ---------- أحداث ---------- */
@@ -2791,6 +2865,7 @@ renderAll();
 go((location.hash||'').replace('#/',''), true);
 setInterval(tick, 500);
 bindReminder();
+bindStart();
 if('serviceWorker' in navigator){
   var hadCtl = !!navigator.serviceWorker.controller, reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', function(){
