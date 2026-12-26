@@ -729,7 +729,9 @@ body{padding-bottom:0}
       <div id="prList"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn ghost" type="button" id="prBell">فعّل تنبيه الصلاة</button>
+        <button class="btn primary" type="button" id="prPush">فعّل إشعارات الصلوات (والتطبيق مقفول)</button>
       </div>
+      <p class="tiny muted" id="prPushNote" style="margin-top:8px"></p>
       <p class="tiny muted" style="margin-top:8px">المواعيد من Aladhan API بطريقة الهيئة المصرية العامة للمساحة، وبتتحفظ على الجهاز فبتفضل موجودة من غير نت.</p>
     </div>
 
@@ -3034,6 +3036,59 @@ function bindPrayers(){
 
 /* تشغيل مواعيد الصلوات */
 try{ bindPrayers(); }catch(e){ console.error('prayers', e); }
+
+/* ---------- Web Push: إشعارات الصلوات والتطبيق مقفول ---------- */
+const PUSH_VAPID = 'BCTf3Ixy4dCl0UqVaOtMgHO4aAC6qa9Qk-IeovWC8KZu10RYsZ513AibA3pgksKZC73sEmZx26sBtT3BRVZ_V-U';
+const PUSH_API = 'https://moza-prayer-push.moza-moza11222.workers.dev';
+function pushSupported(){
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && window.isSecureContext;
+}
+function b64ToU8(base64){
+  const pad = '='.repeat((4 - base64.length % 4) % 4);
+  const s = (base64 + pad).replace(/-/g,'+').replace(/_/g,'/');
+  const raw = atob(s); const out = new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function pushNote(txt){ const n = document.getElementById('prPushNote'); if(n) n.textContent = txt; }
+async function pushSubscribe(){
+  if(!pushSupported()){
+    pushNote('المتصفح ده مش بيدعم الإشعارات والتطبيق مقفول. هنبهك جوه الصفحة والصوت كفاية.');
+    return;
+  }
+  const perm = await askPermission();
+  if(perm !== 'granted'){ pushNote('لازم توافق على إذن الإشعارات الأول.'); return; }
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub){
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: b64ToU8(PUSH_VAPID)
+    });
+  }
+  const body = JSON.stringify(sub);
+  try{
+    const r = await fetch(PUSH_API + '/subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body: body});
+    if(!r.ok) throw new Error('bad');
+    pushNote('تمام ✓ الإشعارات اتفعّلت — هتوصلك مع كل صلاة والتطبيق مقفول.');
+    try{ S.pushSub = body; save(); }catch(e){}
+  }catch(e){
+    pushNote('الاشتراك اتسجل على الجهاز بس السيرفر مردش. جرّب تاني لما النت يرجع.');
+  }
+}
+function bindPush(){
+  const b = document.getElementById('prPush');
+  if(b) b.addEventListener('click', ()=>{ pushSubscribe().catch(()=>pushNote('حصلت مشكلة في تفعيل الإشعارات.')); });
+  if(!pushSupported()) pushNote('الإشعارات والتطبيق مقفول مش مدعومة في المتصفح ده.');
+  navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e=>{
+    if(e.data && e.data.type === 'open-prayers'){
+      const c = document.getElementById('prayerCard');
+      if(c) c.scrollIntoView({block:'center'});
+    }
+  });
+}
+
+try{ bindPush(); }catch(e){ console.error('push', e); }
 
 </script>
 </body>
