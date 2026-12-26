@@ -2068,8 +2068,11 @@ function shiftDay(items){
   if(!delta) return items;
   if(items.every(i=>i.k==='b')) return items;                 /* يوم امتحان */
   const fixed = items.filter(i=>i.k==='l').map(i=>({a:HMIN(i.from), b:HMIN(i.to)})).sort((x,y)=>x.a-y.a);
-  const flow = items.filter(i=>{
-    if(i.k==='l' || i.k==='s') return true;
+  const firstStudy = items.findIndex(i=>i.k==='s' && !i.exam);
+  const flow = items.filter((i,idx)=>{
+    if(i.k==='l') return true;
+    if(firstStudy >= 0 && idx < firstStudy) return false;      /* التجهيز اللي قبل أول بلوك */
+    if(i.k==='s') return true;
     return (HMIN(i.to) - HMIN(i.from)) <= 45;                 /* الراحات الطويلة مش جزء من تدفق المذاكرة */
   });
   let t = HMIN(S.start), lastStudy = false;
