@@ -703,6 +703,16 @@ body{padding-bottom:0}
       </div>
     </div>
 
+    <div class="card aid" style="margin-top:14px">
+      <h3><svg class="ic"><use href="#i-clock"/></svg> عداد الساعات</h3>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><svg class="ic"><use href="#i-fire"/></svg><b id="hToday">٠</b><span>ساعة النهاردة</span></div>
+        <div class="stat"><svg class="ic"><use href="#i-cal"/></svg><b id="hWeek">٠</b><span>ساعة الأسبوع</span></div>
+        <div class="stat"><svg class="ic"><use href="#i-reset"/></svg><b id="hTotal">٠</b><span>إجمالي الخطة</span></div>
+      </div>
+      <p class="tiny" id="hNote" style="margin-top:8px">—</p>
+    </div>
+
     <div class="sect"><h2>المرحلة والامتحانات</h2><span class="ln"></span></div>
     <div class="card aid" id="phaseCard">
       <h3><svg class="ic"><use href="#i-cal"/></svg> <span id="phaseName">—</span></h3>
@@ -2523,6 +2533,52 @@ function renderRevision(){
     '<details class="rev"><summary><span>'+k+'</span><span class="n">'+map[k].length+'</span></summary>'+
     '<div class="body">'+map[k].join('<br>')+'</div></details>').join('');
 }
+/* ---------- عداد ساعات المذاكرة ---------- */
+function hourLog(){ if(!S.hours || typeof S.hours!=='object') S.hours = {}; return S.hours; }
+function addStudyMin(mins){
+  if(!(mins>0)) return;
+  const L = hourLog(), k = todayISO();
+  L[k] = (L[k]||0) + mins;
+}
+function dayMinutes(iso){ const L = hourLog(); return L[iso] || 0; }
+const isoOf = (d) => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+function planStartISO(){ return (WEEK[0] && WEEK[0].date) || todayISO(); }
+function weekDates(){   /* أسبوع المذاكرة: من السبت */
+  const d = new Date(); d.setHours(0,0,0,0);
+  const dow = (d.getDay() + 1) % 7;      /* السبت = 0 */
+  d.setDate(d.getDate() - dow);
+  const out = [];
+  for(let i=0;i<7;i++){ const x = new Date(d); x.setDate(d.getDate()+i); out.push(isoOf(x)); }
+  return out;
+}
+function hoursLabel(mins){
+  const m = Math.round(mins||0);
+  if(m < 60) return String(m);
+  const h = Math.floor(m/60), r = m%60;
+  return r ? (h+'س '+r+'د') : (h+' ساعة');
+}
+function plannedTodayMin(){
+  const items = studyOf(todayIdx());
+  let t = 0; items.forEach(it=>{ if(!it.exam) t += itemMin(it); });
+  return t;
+}
+function renderHours(){
+  const L = hourLog();
+  const todayM = dayMinutes(todayISO());
+  let weekM = 0; weekDates().forEach(d=>{ weekM += dayMinutes(d); });
+  let totalM = 0; Object.keys(L).forEach(k=>{ totalM += (L[k]||0); });
+  const set = (id,v)=>{ const n = document.getElementById(id); if(n) n.textContent = v; };
+  set('hToday', hoursLabel(todayM));
+  set('hWeek', hoursLabel(weekM));
+  set('hTotal', hoursLabel(totalM));
+  const note = document.getElementById('hNote');
+  if(note){
+    const pl = plannedTodayMin();
+    const left = Math.max(0, pl - todayM);
+    note.textContent = 'النهاردة مخطّط ' + hoursLabel(pl) + ' · فاضل ' + hoursLabel(left) +
+      ' · العداد بيمشي من تايمر البلوك وبيتحفظ على الجهاز حتى من غير نت.';
+  }
+}
 function renderStats(){
   resetDaily();
   ['stCycles','oCycles'].forEach(id=>{ const n=document.getElementById(id); if(n) n.textContent = S.cycles.n; });
@@ -2596,10 +2652,18 @@ function phaseDone(){
   }
   saveTimer(); renderAll();
 }
+let _lastTick = Date.now(), _lastHoursSave = 0;
 function tick(){
+  const now = Date.now();
+  if(T.running && T.mode === 'study'){
+    const d = Math.max(0, Math.min(now - _lastTick, 5000));
+    addStudyMin(d/60000);
+    if(now - _lastHoursSave > 10000){ _lastHoursSave = now; save(); renderHours(); }
+  }
+  _lastTick = now;
   if(T.running){
-    T.remain = T.endsAt - Date.now();
-    if(T.remain <= 0){ T.remain = 0; T.running = false; phaseDone(); return; }
+    T.remain = T.endsAt - now;
+    if(T.remain <= 0){ T.remain = 0; T.running = false; save(); phaseDone(); return; }
   }
   updateTimerUI();
 }
@@ -2656,7 +2720,7 @@ function renderFormula(){
 function renderAll(){
   buildLessonPlan();
   renderHero(); renderToday(); renderDays(); renderPlanToday(); renderPhase();
-  renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); updateTimerUI();
+  renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); renderHours(); updateTimerUI();
 }
 
 /* ---------- أحداث ---------- */
