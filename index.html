@@ -2026,6 +2026,10 @@ const WEEK = [
  }
 ];
 
+/* فيديوهات الشرح — مدمجة وقت البناء من manifest الأجنت (بتشتغل أوفلاين) */
+const VIDEOS_BUILT_AT = "2026-12-26T23:47:00+02:00";
+const VIDEOS_BUILT = {"عربي:1": "https://drive.google.com/file/d/1QKHNxvXr-1IVs13lI5H1QjrnGdFIb47h/view", "عربي:2": "https://drive.google.com/file/d/1pSNxXoce5Ee8PHu_azgIYeJc4bqHhnm7/view", "عربي:3": "https://drive.google.com/file/d/1YkM6uZv0ghERAiYQHKMp0F53KZNSNgz8/view", "عربي:4": "https://drive.google.com/file/d/1Ah__wpPMA0SlGnSG_E6BQonlkFJrjkwq/view", "عربي:5": "https://drive.google.com/file/d/1sqaDvTClw4frRuR5rcVSHgVxbisr88M_/view", "عربي:6": "https://drive.google.com/file/d/1uYYapDE6gZ_bYuuSQ5kzt1x4QytyF-I8/view", "عربي:7": "https://drive.google.com/file/d/11oejn8FXsrjhu7FbOfq5UhhtJsjKwc_q/view", "عربي:8": "https://drive.google.com/file/d/100ky81OqPhLVQ-IpBDAcyNBGa8qtY6e6/view", "عربي:9": "https://drive.google.com/file/d/10U87e0S4v2wj0fZvVALYM5l5dn7ecPhA/view", "عربي:10": "https://drive.google.com/file/d/1kMFLG29mPCL5J8L2aX0HpDLkHvS1l1nw/view", "عربي:11": "https://drive.google.com/file/d/1Hx10C0Zcm-yyZtGW3A7gQSK98jh4rlrr/view", "عربي:12": "https://drive.google.com/file/d/1RibWHE7ECf-UmskTlv41g7KtrR-AWs4s/view", "عربي:13": "https://drive.google.com/file/d/1L7VEp_0-WyQbYdpRuiPrfOuVNPplCDnz/view", "عربي:14": "https://drive.google.com/file/d/1HhUws42sZGeLpZ8w-anzkLjMwmr6lt0y/view", "عربي:15": "https://drive.google.com/file/d/1hDgSfP3d8rj5JYIbl5hUD9AmLPTe5dwA/view", "عربي:16": "https://drive.google.com/file/d/1O3M4OhpUVdqOWhfXv3tl7ya905qoSwZ2/view", "عربي:17": "https://drive.google.com/file/d/11Rd37x8r_0erfVSruA50z_ioxb5o3t7U/view", "عربي:18": "https://drive.google.com/file/d/1NvraAAKRIsWknK-xcydQFWBaeucfG_N5/view", "عربي:19": "https://drive.google.com/file/d/1p9D8m3mo2DoCnTbyQ5wWNAMhY4D4So39/view", "عربي:20": "https://drive.google.com/file/d/11YEIwjjLkYmHsJ7oBuIg_PQ2kJmRHgeg/view", "عربي:21": "https://drive.google.com/file/d/1KJudlcsJBBnZKBV32p39erieXcN1-Lo8/view", "عربي:22": "https://drive.google.com/file/d/1zihcYSza33NQpc3crpC5DEaN3mfkAkI6/view", "عربي:23": "https://drive.google.com/file/d/10koP5IVuGRigMl5lzyZQXQHw3nDKaH12/view", "عربي:24": "https://drive.google.com/file/d/19bhDxZF4bz5LykkUOX9Raq3MH6vMsJ7-/view", "عربي:25": "https://drive.google.com/file/d/1zhTR8eGAuPKxG9lmzs2j9bfV5UDV_qz5/view", "عربي:26": "https://drive.google.com/file/d/1_hrrTjVwXXyaSIHH-jCTx8KHjYYlzwYt/view", "عربي:27": "https://drive.google.com/file/d/1awuAxZDdnQyws-D62K7R4y256bNKSvnN/view", "عربي:28": "https://drive.google.com/file/d/17d-1w3Pkj_vqpDwECyh371KMYeggg36Y/view", "عربي:29": "https://drive.google.com/file/d/1MG5PGYZUH29l1Ug3Gz5qBEoshHbtvh3t/view"};
+
 /* ---------- أدوات ---------- */
 const $ = s => document.querySelector(s);
 const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
@@ -2207,14 +2211,47 @@ function buildLessonMap(){
   });
 }
 /* ---------- فيديوهات الشرح ---------- */
-const VIDEO_URL_DEFAULT = 'https://moza-eng-video.moza-moza11222.workers.dev/videos.json';
-function videoMap(){ if(!S.videos || typeof S.videos !== 'object') S.videos = {}; return S.videos; }
-function videoFor(subj, n){ const m = videoMap(); return m[subj + ':' + Number(n)] || null; }
+const VIDEO_URL_DEFAULT = 'https://drive.google.com/uc?export=download&id=1Wdh3KqSAewGrJDQ7lD_Y9uSbrkM7aplz';
+const SUBJID2AR = {ar:'عربي', math:'رياضيات', sci:'علوم', hist:'تاريخ', en:'إنجليزي', de:'ألماني', phil:'فلسفة', prog:'برمجة'};
+function vnorm(s){
+  s = String(s||'').replace(/نسخة مفصلة/g,' ');
+  s = s.replace(/[—–-]\s*(شعر|نثر|قرآن كريم)/g,' ');
+  s = s.replace(/[«»"'’‘\-–—،,.()\[\]:!?؟]/g,' ');
+  return s.replace(/\s+/g,' ').trim();
+}
+function vbig(s){ const x = s.replace(/\s/g,''); const o = new Set(); for(let i=0;i<x.length-1;i++) o.add(x.slice(i,i+2)); return o.size ? o : new Set([x]); }
+function vsim(a,b){ const A=vbig(a), B=vbig(b); let inter=0; A.forEach(g=>{ if(B.has(g)) inter++; }); const uni=A.size+B.size-inter; return uni ? inter/uni : 0; }
+function vLessonNo(subj, title){
+  const arr = LESSONS[subj] || []; const t = vnorm(title); if(!t) return 0;
+  for(let i=0;i<arr.length;i++){ if(vnorm(arr[i]) === t) return i+1; }
+  let best = 0, bs = 0;
+  for(let i=0;i<arr.length;i++){ const s = vsim(t, vnorm(arr[i])); if(s > bs){ bs = s; best = i+1; } }
+  return bs >= 0.72 ? best : 0;
+}
+function videoMap(){
+  if(!S.videos || typeof S.videos !== 'object') S.videos = {};
+  return S.videos;
+}
+function videoFor(subj, n){
+  const k = subj + ':' + Number(n);
+  const m = videoMap();
+  if(m[k]) return m[k];
+  if(typeof VIDEOS_BUILT !== 'undefined' && VIDEOS_BUILT && VIDEOS_BUILT[k]) return VIDEOS_BUILT[k];
+  return null;
+}
 function parseManifest(data){
   const out = {};
   const put = (subj, n, url) => { if(subj && n && url) out[String(subj) + ':' + Number(n)] = String(url); };
   if(Array.isArray(data)){
-    data.forEach(x=>{ if(!x) return; put(x.subj || x.subject || x.m, x.n || x.lesson || x.num, x.url || x.video || x.link); });
+    data.forEach(x=>{
+      if(!x) return;
+      const url = x.video_url || x.url || x.video || x.link || x.download_url;
+      const sid = x.subject_id || x.subj || x.subject;
+      const subj = SUBJID2AR[sid] || (LESSONS && LESSONS[sid] ? sid : null);
+      if(!url || !subj) return;
+      const n = vLessonNo(subj, x.title) || Number(x.number || x.n || 0);
+      put(subj, n, url);
+    });
   } else if(data && typeof data === 'object'){
     if(Array.isArray(data.videos)) return parseManifest(data.videos);
     if(Array.isArray(data.lessons)) return parseManifest(data.lessons);
@@ -2229,13 +2266,17 @@ function parseManifest(data){
 async function loadVideos(){
   const url = S.videoUrl || VIDEO_URL_DEFAULT;
   try{
-    const r = await fetch(url, {cache:'no-store'});
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const to = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000) : null;
+    const r = await fetch(url, {cache:'no-store', signal: ctl ? ctl.signal : undefined});
+    if(to) clearTimeout(to);
     if(!r.ok) throw new Error('http ' + r.status);
     const map = parseManifest(await r.json());
     if(Object.keys(map).length){ S.videos = map; S.videosAt = todayISO(); save(); }
-  }catch(e){ /* أوفلاين: بنكمل بالنسخة المحفوظة */ }
+  }catch(e){ /* أوفلاين أو الشبكة قافلة: بنكمل بالنسخة المدمجة/المحفوظة */ }
   try{ renderAll(); }catch(e){}
 }
+
 function videoChip(subj, n){
   const v = videoFor(subj, n);
   if(v) return '<a class="vchip" href="' + v + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brand);font-size:11px;text-decoration:none;margin-inline-start:6px">▶ فيديو</a>';
