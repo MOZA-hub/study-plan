@@ -723,6 +723,17 @@ body{padding-bottom:0}
       <p class="tiny" id="startNote" style="margin-top:8px">—</p>
     </div>
 
+    <div class="card aid" style="margin-top:14px" id="alarmCard">
+      <h3><svg class="ic"><use href="#i-clock"/></svg> منبه أول درس</h3>
+      <p class="tiny" id="alarmNext" style="margin:6px 0 8px">—</p>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+        <button class="btn primary" type="button" id="alarmOn">فعّل المنبه</button>
+        <button class="btn ghost" type="button" id="alarmTest">جرّب الصوت</button>
+        <button class="btn ghost" type="button" id="alarmOff">اقفله</button>
+      </div>
+      <p class="tiny" id="alarmNote" style="margin-top:8px">—</p>
+    </div>
+
     <div class="card aid" style="margin-top:14px" id="prayerCard">
       <h3><svg class="ic"><use href="#i-moon"/></svg> مواعيد الصلوات · القاهرة</h3>
       <p class="tiny" id="prNext" style="margin:6px 0 10px">—</p>
@@ -2060,11 +2071,14 @@ function dateOfWeekDay(i){
 const isoDate = d => [d.getFullYear(), pad(d.getMonth()+1), pad(d.getDate())].join('-');
 /* ---------- وقت البداية اللي بيختاره ---------- */
 const HMIN = t => { const p = String(t).split(':'); return (+p[0])*60 + (+p[1]); };
+const DEFAULT_START = '07:00';
+const startOf = () => (S.start || DEFAULT_START);
 const HHMM = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
 function baseStart(items){ const f = items.find(i=>i.k==='s' && !i.exam) || items.find(i=>i.k!=='l'); return f ? HMIN(f.from) : 0; }
 function shiftDay(items){
-  if(!S.start) return items;
-  const delta = HMIN(S.start) - baseStart(items);
+  const st = startOf();
+  if(!st) return items;
+  const delta = HMIN(st) - baseStart(items);
   if(!delta) return items;
   if(items.every(i=>i.k==='b')) return items;                 /* يوم امتحان */
   const fixed = items.filter(i=>i.k==='l').map(i=>({a:HMIN(i.from), b:HMIN(i.to)})).sort((x,y)=>x.a-y.a);
@@ -2075,7 +2089,7 @@ function shiftDay(items){
     if(i.k==='s') return true;
     return (HMIN(i.to) - HMIN(i.from)) <= 45;                 /* الراحات الطويلة مش جزء من تدفق المذاكرة */
   });
-  let t = HMIN(S.start), lastStudy = false;
+  let t = HMIN(startOf()), lastStudy = false;
   const out = flow.map(it=>{
     if(it.k==='l'){ lastStudy = false; return it; }
     const dur = HMIN(it.to) - HMIN(it.from);
@@ -2095,7 +2109,7 @@ function shiftDay(items){
 let SHIFTED = {}, SHIFT_SIG = null;
 function itemsOf(di){
   const i = clamp(di,0,WEEK.length-1);
-  const sig = S.start || '';
+  const sig = startOf();
   if(SHIFT_SIG !== sig){ SHIFTED = {}; SHIFT_SIG = sig; }
   if(!SHIFTED[i]) SHIFTED[i] = shiftDay(WEEK[i].items);
   return SHIFTED[i];
@@ -2105,7 +2119,7 @@ function renderStart(){
   const items = itemsOf(todayIdx());
   const first = items.find(x=>x.k==='s');
   const last = items.slice().reverse().find(x=>x.k==='s');
-  const cur = S.start || (first ? HHMM(HMIN(first.from)) : '');
+  const cur = startOf();
   if(document.activeElement !== inp) inp.value = cur;
   const note = document.getElementById('startNote');
   if(note && first && last){
@@ -2120,11 +2134,11 @@ function bindStart(){
     inp.addEventListener('change', ()=>{
       S.start = inp.value || null; save();
       renderAll();
-      toast(S.start ? ('تمام — اليوم كله بقى يبدأ ' + minLabel(HMIN(S.start))) : 'رجّعت وقت البداية الأصلي');
+      toast(S.start ? ('تمام — اليوم كله بقى يبدأ ' + minLabel(HMIN(S.start))) : ('رجّعت البداية الافتراضية ' + minLabel(HMIN(DEFAULT_START))));
     });
   }
   const rs = document.getElementById('startReset');
-  if(rs) rs.addEventListener('click', ()=>{ S.start = null; save(); renderAll(); toast('رجّعت وقت البداية الأصلي'); });
+  if(rs) rs.addEventListener('click', ()=>{ S.start = null; save(); renderAll(); toast('رجّعت البداية الافتراضية ' + minLabel(HMIN(DEFAULT_START))); });
 }
 function fmtHours(m){
   const h = Math.floor(m/60), mm = Math.round(m%60);
@@ -3259,6 +3273,129 @@ try{ bindPush(); }catch(e){ console.error('push', e); }
 
 /* تحميل manifest فيديوهات الشرح (مع كاش أوفلاين) */
 try{ setTimeout(loadVideos, 1500); }catch(e){}
+
+/* ---------- منبه أول درس ---------- */
+let ALARM_TIMER = null, ALARM_AC = null, ALARM_FIRED_FOR = null;
+function firstStudyOf(di){ const items = itemsOf(di); return items.find(x=>x.k==='s' && !x.exam) || null; }
+function alarmNote(msg){ const e = document.getElementById('alarmNote'); if(e) e.textContent = msg; }
+function renderAlarmCard(){
+  const n = document.getElementById('alarmNext');
+  if(n){
+    const it = firstStudyOf(todayIdx());
+    n.textContent = it ? ('أول درس النهاردة: ' + it.subj + ' الساعة ' + minLabel(mins(it.from))) : 'مفيش دروس النهاردة — يوم حر.';
+  }
+  const b = document.getElementById('alarmOn');
+  if(b) b.textContent = S.alarm ? 'المنبه شغال ✓' : 'فعّل المنبه';
+}
+function alarmCtx(){
+  try{ if(!ALARM_AC) ALARM_AC = new (window.AudioContext || window.webkitAudioContext)(); return ALARM_AC; }catch(e){ return null; }
+}
+function alarmBeep(rings){
+  const ac = alarmCtx(); if(!ac) return false;
+  try{ if(ac.state === 'suspended') ac.resume(); }catch(e){}
+  const n = rings || 8, t0 = ac.currentTime;
+  for(let i=0;i<n;i++){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = (i % 2 ? 880 : 660);
+    g.gain.setValueAtTime(0.0001, t0 + i*1.2);
+    g.gain.exponentialRampToValueAtTime(0.4, t0 + i*1.2 + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i*1.2 + 0.95);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0 + i*1.2); o.stop(t0 + i*1.2 + 1.05);
+  }
+  return true;
+}
+function alarmNotify(title, body){
+  try{
+    if('Notification' in window && Notification.permission === 'granted'){
+      const n = new Notification(title, {body: body, tag: 'moza-alarm', requireInteraction: true});
+      n.onclick = () => { try{ window.focus(); }catch(e){} n.close(); };
+    }
+  }catch(e){}
+}
+function ringAlarm(label){
+  alarmBeep(10);
+  alarmNotify('وقت المذاكرة ⏰', label || 'ابدأ أول درس');
+  alarmNote('رنّ المنبه: ' + (label || 'أول درس'));
+  try{ if(window.AndroidApp && AndroidApp.toast) AndroidApp.toast('وقت المذاكرة — ' + (label || '')); }catch(e){}
+}
+function armAlarm(){
+  if(ALARM_TIMER){ clearTimeout(ALARM_TIMER); ALARM_TIMER = null; }
+  if(!S.alarm) return;
+  const now = Date.now();
+  let when = 0, label = '';
+  const it = firstStudyOf(todayIdx());
+  if(it){
+    const d = dateOfWeekDay(todayIdx());
+    const p = String(it.from).split(':').map(Number);
+    const tt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), p[0], p[1]||0, 0, 0).getTime();
+    if(tt > now + 2000){ when = tt; label = it.subj + ' — ' + minLabel(mins(it.from)); }
+  }
+  if(!when){
+    const di = (todayIdx() + 1) % WEEK.length;
+    const it2 = firstStudyOf(di);
+    if(it2){
+      const d = dateOfWeekDay(di);
+      const p = String(it2.from).split(':').map(Number);
+      when = new Date(d.getFullYear(), d.getMonth(), d.getDate(), p[0], p[1]||0, 0, 0).getTime();
+      label = it2.subj + ' — ' + minLabel(mins(it2.from)) + ' (بكرة)';
+    }
+  }
+  if(!when){ alarmNote('مفيش دروس قدام عشان المنبه يضرب.'); return; }
+  const delay = Math.max(1000, when - now);
+  ALARM_FIRED_FOR = when;
+  ALARM_TIMER = setTimeout(()=>{ ALARM_TIMER = null; ringAlarm(label); armAlarm(); }, Math.min(delay, 2000000000));
+  alarmNote('المنبه متظبط على ' + label + '.');
+}
+function enableAlarm(){
+  if(!('Notification' in window)){
+    alarmNote('المتصفح مش بيدعم الإشعارات — الصوت هيرن جوه الصفحة بس.');
+  } else if(Notification.permission === 'default'){
+    try{ Notification.requestPermission(); }catch(e){}
+  }
+  alarmBeep(1);
+  S.alarm = true; save();
+  renderAlarmCard(); armAlarm();
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  if(perm === 'granted') alarmNote('المنبه شغال — هيضرب بصوت وإشعار مع أول درس.');
+  else if(perm === 'denied') alarmNote('المنبه شغال بالصوت جوه الصفحة. الإشعارات مرفوضة من إعدادات المتصفح — لو عايزها، اسمح بالإشعارات للموقع من إعدادات Chrome.');
+  else alarmNote('المنبه شغال — دوس «سماح» لو المتصفح سأل عن الإشعارات.');
+}
+function bindAlarm(){
+  const on = document.getElementById('alarmOn'); if(on) on.addEventListener('click', enableAlarm);
+  const tt = document.getElementById('alarmTest'); if(tt) tt.addEventListener('click', ()=>{
+    const ok = alarmBeep(3);
+    alarmNotify('تجربة المنبه ⏰', 'لو سمعت الصوت وظهر الإشعار يبقى المنبه تمام.');
+    alarmNote(ok ? 'ده تجربة — الصوت شغال.' : 'الصوت مش راضي يشتغل على المتصفح ده.');
+  });
+  const off = document.getElementById('alarmOff'); if(off) off.addEventListener('click', ()=>{
+    S.alarm = false; save();
+    if(ALARM_TIMER){ clearTimeout(ALARM_TIMER); ALARM_TIMER = null; }
+    alarmNote('المنبه مقفول.'); renderAlarmCard();
+  });
+  renderAlarmCard(); armAlarm();
+  setInterval(()=>{ renderAlarmCard(); if(S.alarm && !ALARM_TIMER) armAlarm(); }, 60000);
+}
+try{ bindAlarm(); }catch(e){ console.error('alarm', e); }
+
+/* ---------- الجسر للتطبيق: بلوكات الأسبوع للمنبهات ---------- */
+function pushBlocksToApp(){
+  try{
+    if(!window.AndroidApp || !AndroidApp.setStudyBlocks) return;
+    const out = [];
+    for(let di = 0; di < WEEK.length; di++){
+      const d = WEEK[di].date; const items = itemsOf(di); let seenFirst = false;
+      items.forEach(it=>{
+        if(it.k !== 's' || it.exam) return;
+        const isFirst = !seenFirst; seenFirst = true;
+        out.push({date: d, from: it.from, to: it.to, subj: it.subj, first: isFirst});
+      });
+    }
+    AndroidApp.setStudyBlocks(JSON.stringify(out));
+  }catch(e){}
+}
+try{ setTimeout(pushBlocksToApp, 800); }catch(e){}
+
 
 </script>
 </body>
