@@ -3040,9 +3040,32 @@ try{ bindPrayers(); }catch(e){ console.error('prayers', e); }
 /* ---------- Web Push: إشعارات الصلوات والتطبيق مقفول ---------- */
 const PUSH_VAPID = 'BCTf3Ixy4dCl0UqVaOtMgHO4aAC6qa9Qk-IeovWC8KZu10RYsZ513AibA3pgksKZC73sEmZx26sBtT3BRVZ_V-U';
 const PUSH_API = 'https://moza-prayer-push.moza-moza11222.workers.dev';
-function pushSupported(){
-  return ('serviceWorker' in navigator) && ('PushManager' in window) && window.isSecureContext;
+function prPushNote(html){
+  const n = document.getElementById('prPushNote');
+  if(!n) return;
+  n.innerHTML = html;
+  n.style.whiteSpace = 'pre-line';
 }
+function pushDiag(){
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Chrome\/(\d+)/) || ua.match(/CriOS\/(\d+)/);
+  return {
+    chrome: m ? m[1] : 'مش كروم',
+    https: location.protocol === 'https:',
+    secure: !!window.isSecureContext,
+    sw: 'serviceWorker' in navigator,
+    push: 'PushManager' in window,
+    notif: (typeof Notification !== 'undefined') ? Notification.permission : 'مش مدعوم',
+    standalone: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone
+  };
+}
+function diagLine(d){
+  return 'كروم ' + d.chrome + ' · https ' + (d.https ? '✓' : '✗') +
+    ' · Service Worker ' + (d.sw ? '✓' : '✗') +
+    ' · Push ' + (d.push ? '✓' : '✗') +
+    ' · الإذن: ' + d.notif;
+}
+const PR_PUSH_STEPS = 'خطوات السماح في كروم أندرويد: اضغط علامة القفل/ⓘ جنب اللينك → «الإعدادات» (Site settings) → «الإشعارات» → اختر «السماح» → ارجع للصفحة واعمل تحديث، وبعدها دوس الزرار تاني.';
 function b64ToU8(base64){
   const pad = '='.repeat((4 - base64.length % 4) % 4);
   const s = (base64 + pad).replace(/-/g,'+').replace(/_/g,'/');
@@ -3050,36 +3073,100 @@ function b64ToU8(base64){
   for(let i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i);
   return out;
 }
-function pushNote(txt){ const n = document.getElementById('prPushNote'); if(n) n.textContent = txt; }
+function withTimeout(promise, ms, label){
+  return Promise.race([
+    promise,
+    new Promise((_, rej)=> setTimeout(()=> rej(new Error('انتهى الوقت (' + label + ')')), ms))
+  ]);
+}
 async function pushSubscribe(){
-  if(!pushSupported()){
-    pushNote('المتصفح ده مش بيدعم الإشعارات والتطبيق مقفول. هنبهك جوه الصفحة والصوت كفاية.');
+  const d = pushDiag();
+  const log = [diagLine(d)];
+  const fail = (msg) => { log.push('✗ ' + msg); prPushNote(log.join('\n')); };
+
+  if(!d.secure || !d.sw || !d.push){
+    log.push('السبب: المتصفح/الصفحة مش بيدعموا الإشعارات والتطبيق مقفول.');
+    if(!d.https) log.push('الصفحة مش على https.');
+    if(!d.sw) log.push('Service Worker مش مدعوم.');
+    if(!d.push) log.push('Push API مش مدعوم — غالبًا نسخة كروم قديمة جدًا.');
+    prPushNote(log.join('\n'));
     return;
   }
-  const perm = await askPermission();
-  if(perm !== 'granted'){ pushNote('لازم توافق على إذن الإشعارات الأول.'); return; }
-  const reg = await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if(!sub){
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: b64ToU8(PUSH_VAPID)
-    });
+
+  /* 1) الإذن */
+  let perm = d.notif;
+  if(perm === 'denied'){
+    log.push('الإذن مرفوض من إعدادات الموقع.');
+    log.push(PR_PUSH_STEPS);
+    prPushNote(log.join('\n'));
+    return;
   }
-  const body = JSON.stringify(sub);
-  try{
-    const r = await fetch(PUSH_API + '/subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body: body});
-    if(!r.ok) throw new Error('bad');
-    pushNote('تمام ✓ الإشعارات اتفعّلت — هتوصلك مع كل صلاة والتطبيق مقفول.');
-    try{ S.pushSub = body; save(); }catch(e){}
-  }catch(e){
-    pushNote('الاشتراك اتسجل على الجهاز بس السيرفر مردش. جرّب تاني لما النت يرجع.');
+  if(perm !== 'granted'){
+    try { perm = await withTimeout(askPermission(), 30000, 'طلب الإذن'); }
+    catch(e){ log.push('✗ طلب الإذن: ' + e.message); }
+    log.push('الإذن بعد الطلب: ' + perm);
+    if(perm !== 'granted'){
+      log.push(PR_PUSH_STEPS);
+      prPushNote(log.join('\n'));
+      return;
+    }
   }
+
+  /* 2) تسجيل الـservice worker */
+  let reg = null;
+  try {
+    reg = await withTimeout(navigator.serviceWorker.getRegistration(), 8000, 'getRegistration');
+    if(!reg){
+      log.push('مفيش service worker مسجل — بجرّب أسجله…');
+      reg = await withTimeout(navigator.serviceWorker.register('sw.js', {scope:'./'}), 15000, 'register');
+    }
+    log.push('Service Worker: ' + (reg ? (reg.active ? 'شغال ✓' : 'مسجل بس مش active') : 'مش موجود'));
+  } catch(e){
+    fail('تسجيل الـservice worker: ' + e.message);
+    return;
+  }
+  if(!reg){ fail('الـservice worker مش متاح.'); return; }
+
+  /* 3) الاشتراك */
+  let sub = null;
+  try {
+    sub = await withTimeout(reg.pushManager.getSubscription(), 10000, 'getSubscription');
+    log.push('اشتراك موجود: ' + (sub ? 'أيوه' : 'لأ'));
+    if(!sub){
+      sub = await withTimeout(reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToU8(PUSH_VAPID)
+      }), 25000, 'subscribe');
+    }
+    log.push('الاشتراك: ' + (sub ? 'تم ✓' : 'فشل'));
+  } catch(e){
+    log.push('✗ فشل الاشتراك: ' + (e && e.name ? e.name + ' — ' : '') + (e && e.message ? e.message : String(e)));
+    if(e && e.name === 'NotAllowedError') log.push(PR_PUSH_STEPS);
+    prPushNote(log.join('\n'));
+    return;
+  }
+
+  /* 4) إرسال الاشتراك للسيرفر */
+  try {
+    const r = await withTimeout(fetch(PUSH_API + '/subscribe', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(sub)
+    }), 20000, 'subscribe-server');
+    const txt = await r.text();
+    log.push('السيرفر: ' + r.status + ' ' + txt.slice(0, 80));
+    if(r.ok){ log.push('تمام ✓ الإشعارات اتفعّلت.'); try{ S.pushSub = JSON.stringify(sub); save(); }catch(e){} }
+  } catch(e){
+    log.push('✗ السيرفر مردش: ' + e.message + ' — الاشتراك متسجل على الجهاز بس.');
+  }
+  prPushNote(log.join('\n'));
 }
 function bindPush(){
   const b = document.getElementById('prPush');
-  if(b) b.addEventListener('click', ()=>{ pushSubscribe().catch(()=>pushNote('حصلت مشكلة في تفعيل الإشعارات.')); });
-  if(!pushSupported()) pushNote('الإشعارات والتطبيق مقفول مش مدعومة في المتصفح ده.');
+  if(b) b.addEventListener('click', ()=>{
+    prPushNote('بجرّب…');
+    pushSubscribe().catch(e=> prPushNote('خطأ غير متوقع: ' + (e && e.message ? e.message : String(e))));
+  });
+  const d = pushDiag();
+  prPushNote(diagLine(d));
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e=>{
     if(e.data && e.data.type === 'open-prayers'){
       const c = document.getElementById('prayerCard');
@@ -3087,7 +3174,6 @@ function bindPush(){
     }
   });
 }
-
 try{ bindPush(); }catch(e){ console.error('push', e); }
 
 </script>
