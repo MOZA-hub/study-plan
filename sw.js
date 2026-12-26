@@ -95,3 +95,33 @@ self.addEventListener('notificationclick', e => {
     await self.clients.openWindow('./');
   })());
 });
+
+// استقبال إشعارات الصلوات من السيرفر (Web Push)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {title:'تنبيه', body: (e.data && e.data.text && e.data.text()) || ''}; }
+  const title = d.title || 'تنبيه';
+  const body = d.body || '';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: d.tag || 'prayer',
+    renotify: true,
+    vibrate: [300,150,300],
+    data: {url: d.url || './?open=prayers'}
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './?open=prayers';
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    for (const c of wins) {
+      if (c.url.indexOf(self.registration.scope) === 0) { await c.focus(); try{ c.postMessage({type:'open-prayers'}); }catch(err){} return; }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
