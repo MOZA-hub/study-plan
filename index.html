@@ -2206,6 +2206,41 @@ function buildLessonMap(){
     });
   });
 }
+/* ---------- فيديوهات الشرح ---------- */
+const VIDEO_URL_DEFAULT = 'https://moza-eng-video.moza-moza11222.workers.dev/videos.json';
+function videoMap(){ if(!S.videos || typeof S.videos !== 'object') S.videos = {}; return S.videos; }
+function videoFor(subj, n){ const m = videoMap(); return m[subj + ':' + Number(n)] || null; }
+function parseManifest(data){
+  const out = {};
+  const put = (subj, n, url) => { if(subj && n && url) out[String(subj) + ':' + Number(n)] = String(url); };
+  if(Array.isArray(data)){
+    data.forEach(x=>{ if(!x) return; put(x.subj || x.subject || x.m, x.n || x.lesson || x.num, x.url || x.video || x.link); });
+  } else if(data && typeof data === 'object'){
+    if(Array.isArray(data.videos)) return parseManifest(data.videos);
+    if(Array.isArray(data.lessons)) return parseManifest(data.lessons);
+    Object.keys(data).forEach(k=>{
+      const v = data[k];
+      if(typeof v === 'string'){ const p = k.split(':'); put(p[0], p[1], v); }
+      else if(v && typeof v === 'object') put(v.subj || v.subject || k.split(':')[0], v.n || v.lesson || k.split(':')[1], v.url || v.video || v.link);
+    });
+  }
+  return out;
+}
+async function loadVideos(){
+  const url = S.videoUrl || VIDEO_URL_DEFAULT;
+  try{
+    const r = await fetch(url, {cache:'no-store'});
+    if(!r.ok) throw new Error('http ' + r.status);
+    const map = parseManifest(await r.json());
+    if(Object.keys(map).length){ S.videos = map; S.videosAt = todayISO(); save(); }
+  }catch(e){ /* أوفلاين: بنكمل بالنسخة المحفوظة */ }
+  try{ renderAll(); }catch(e){}
+}
+function videoChip(subj, n){
+  const v = videoFor(subj, n);
+  if(v) return '<a class="vchip" href="' + v + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brand);font-size:11px;text-decoration:none;margin-inline-start:6px">▶ فيديو</a>';
+  return '<span class="vchip off" style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--muted,#8b9bb4);font-size:11px;margin-inline-start:6px">قريبًا</span>';
+}
 function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
   if(!list.length) return '<div class="ltopic">خلصت دروس المادة دي كلها 👌</div>';
@@ -2214,7 +2249,7 @@ function lessonBlockHtml(it){
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
       return '<div class="lrow"><button type="button" class="ltick'+(on?' on':'')+'" data-l="'+it.subj+':'+x.n+'" aria-pressed="'+on+'" style="width:26px;height:26px;flex:0 0 26px;border-radius:8px">'+ic('i-check')+'</button>'+
-        '<span class="lth">'+minLabel(x.from)+' – '+minLabel(x.to)+'</span><span class="ltx">'+x.n+'. '+x.t+'</span></div>';
+        '<span class="lth">'+minLabel(x.from)+' – '+minLabel(x.to)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+'</span></div>';
     }).join('')+'</div>';
 }
 
@@ -3175,6 +3210,9 @@ function bindPush(){
   });
 }
 try{ bindPush(); }catch(e){ console.error('push', e); }
+
+/* تحميل manifest فيديوهات الشرح (مع كاش أوفلاين) */
+try{ setTimeout(loadVideos, 1500); }catch(e){}
 
 </script>
 </body>
