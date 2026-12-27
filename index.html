@@ -1252,6 +1252,7 @@ const WEEK = [
     "to": "19:00",
     "what": "الدرس السادس — التكيفات البيولوجية للكائنات في البيئة المائية",
     "link": "./reviews/science.html#l5",
+    "sum": "./summaries/sci-6.pdf",
     "plain": true
    }
   ]
@@ -2401,10 +2402,12 @@ function videoChip(subj, n){
   if(v) return '<a class="vchip" href="' + v + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--brand);font-size:11px;text-decoration:none;margin-inline-start:6px">▶ فيديو</a>';
   return '<span class="vchip off" style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--muted,#8b9bb4);font-size:11px;margin-inline-start:6px">قريبًا</span>';
 }
-function summaryChip(subj, n){
-  const u = (SUMMARIES[subj] || {})[n];
+function sumChip(u){
   if(!u) return '';
   return '<a class="vchip sum" href="'+u+'" target="_blank" rel="noopener" onclick="try{window.open(this.href,\'_blank\',\'noopener\');return false;}catch(e){}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.5);background:rgba(24,195,125,.12);color:var(--brand-ink);font-size:11px;text-decoration:none;margin-inline-start:6px">ملخص ↗</a>';
+}
+function summaryChip(subj, n){
+  return sumChip((SUMMARIES[subj] || {})[n]);
 }
 function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
@@ -2544,7 +2547,7 @@ function itemNode(it){
     '<span class="licon">'+ic(meta.i)+'</span>'+
     '<div class="lbody">'+
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
-      ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+'</div>')+
+      ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+sumChip(it.sum)+'</div>')+
       '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة</div>'+
       (it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
