@@ -741,7 +741,8 @@ body{padding-bottom:0}
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn ghost" type="button" id="prBell">فعّل تنبيه الصلاة</button>
         <button class="btn ghost" type="button" id="prBatt">استثناء من تحسين البطارية</button>
-        <button class="btn primary" type="button" id="prPush">فعّل إشعارات الصلوات (والتطبيق مقفول)</button>
+        <button class="btn primary" type="button" id="prPush">
+        <button class="btn ghost" type="button" id="prPushReset">إعادة ضبط الاشتراك</button>فعّل إشعارات الصلوات (والتطبيق مقفول)</button>
       </div>
       <p class="tiny muted" id="prPushNote" style="margin-top:8px"></p>
       <p class="tiny muted" style="margin-top:8px">المواعيد من Aladhan API بطريقة الهيئة المصرية العامة للمساحة، وبتتحفظ على الجهاز فبتفضل موجودة من غير نت.</p>
@@ -3190,7 +3191,51 @@ function diagLine(d){
   return 'كروم ' + d.chrome + ' · https ' + (d.https ? '✓' : '✗') +
     ' · Service Worker ' + (d.sw ? '✓' : '✗') +
     ' · Push ' + (d.push ? '✓' : '✗') +
-    ' · الإذن: ' + d.notif;
+    ' · الإذن: ' + d.notif +
+    ' · الموقع: ' + location.host;
+}
+function pushReason(e){
+  const name = (e && e.name) || '';
+  const msg = (e && e.message) || String(e || '');
+  if(name === 'AbortError' || /push service/i.test(msg)){
+    return ['السبب: الجهاز مش قادر يوصل خدمة إشعارات جوجل (FCM) من الشبكة الحالية.',
+            'دي مش مشكلة في الموقع — بتحصل مع VPN، أو Private DNS متغير، أو شبكة بتحجب خدمات جوجل، أو كروم نفسه مش قادر يتصل.',
+            'جرّب بالترتيب: اقفل الـVPN لو شغال · شيل Private DNS من إعدادات الأندرويد (اختيار Automatic) · افتح كروم وجرّب تاني · جرّب شبكة تانية (واي فاي/داتا) · اقفل كروم وافتحه.'];
+  }
+  if(name === 'NotAllowedError') return ['السبب: الإذن مرفوض من إعدادات الموقع.', PR_PUSH_STEPS];
+  if(name === 'InvalidStateError') return ['السبب: فيه اشتراك قديم بمفتاح مختلف. دوس «إعادة ضبط الاشتراك».'];
+  if(name === 'InvalidAccessError') return ['السبب: مفتاح VAPID مش مقبول من المتصفح — جرّب «إعادة ضبط الاشتراك».'];
+  if(/timeout|انتهى الوقت/i.test(msg)) return ['السبب: خدمة الإشعارات مردّتش في الوقت المتوقع (شبكة بطيئة أو محجوبة).'];
+  return ['السبب: ' + name + ' — ' + msg];
+}
+async function subscribeWithRetry(reg, log){
+  let lastErr = null;
+  for(let attempt = 1; attempt <= 3; attempt++){
+    try{
+      log.push('محاولة الاشتراك ' + attempt + '/3…');
+      return await withTimeout(reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToU8(PUSH_VAPID)
+      }), 20000, 'subscribe');
+    }catch(e){
+      lastErr = e;
+      log.push('✗ المحاولة ' + attempt + ': ' + ((e && e.name) || '') + ' — ' + ((e && e.message) || e));
+      if(attempt < 3) await new Promise(r=>setTimeout(r, 1500 * attempt));
+    }
+  }
+  throw lastErr;
+}
+async function pushReset(){
+  const log = ['بإعادة ضبط الاشتراك…'];
+  try{
+    const reg = await navigator.serviceWorker.getRegistration();
+    if(reg && reg.pushManager){
+      const sub = await reg.pushManager.getSubscription();
+      if(sub){ try{ await sub.unsubscribe(); log.push('شيلت الاشتراك القديم.'); }catch(e){ log.push('فشل شيل الاشتراك: ' + e.message); } }
+    }
+    log.push('جرّب «فعّل الإشعارات» تاني.');
+  }catch(e){ log.push('✗ ' + e.message); }
+  prPushNote(log.join('\n'));
 }
 const PR_PUSH_STEPS = 'خطوات السماح في كروم أندرويد: اضغط علامة القفل/ⓘ جنب اللينك → «الإعدادات» (Site settings) → «الإشعارات» → اختر «السماح» → ارجع للصفحة واعمل تحديث، وبعدها دوس الزرار تاني.';
 function b64ToU8(base64){
@@ -3260,15 +3305,13 @@ async function pushSubscribe(){
     sub = await withTimeout(reg.pushManager.getSubscription(), 10000, 'getSubscription');
     log.push('اشتراك موجود: ' + (sub ? 'أيوه' : 'لأ'));
     if(!sub){
-      sub = await withTimeout(reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: b64ToU8(PUSH_VAPID)
-      }), 25000, 'subscribe');
+      sub = await subscribeWithRetry(reg, log);
     }
     log.push('الاشتراك: ' + (sub ? 'تم ✓' : 'فشل'));
   } catch(e){
-    log.push('✗ فشل الاشتراك: ' + (e && e.name ? e.name + ' — ' : '') + (e && e.message ? e.message : String(e)));
-    if(e && e.name === 'NotAllowedError') log.push(PR_PUSH_STEPS);
+    log.push('✗ فشل الاشتراك.');
+    pushReason(e).forEach(l => log.push(l));
+    log.push('لو كل المحاولات فشلت: دوس «إعادة ضبط الاشتراك» وجرّب تاني.');
     prPushNote(log.join('\n'));
     return;
   }
@@ -3292,6 +3335,8 @@ function bindPush(){
     prPushNote('بجرّب…');
     pushSubscribe().catch(e=> prPushNote('خطأ غير متوقع: ' + (e && e.message ? e.message : String(e))));
   });
+  const rs = document.getElementById('prPushReset');
+  if(rs) rs.addEventListener('click', ()=> pushReset().catch(e=> prPushNote('خطأ: ' + (e && e.message ? e.message : String(e)))));
   const d = pushDiag();
   prPushNote(diagLine(d));
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e=>{
