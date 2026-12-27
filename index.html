@@ -1235,6 +1235,23 @@ const WEEK = [
     "to": "18:15",
     "what": "امتحان شامل على عربي",
     "exam": true
+   },
+   {
+    "k": "b",
+    "label": "بريك",
+    "from": "18:15",
+    "to": "18:30"
+   },
+   {
+    "k": "s",
+    "id": "2026-12-27-علوم-6",
+    "subj": "علوم",
+    "part": "شرح",
+    "from": "18:30",
+    "to": "19:00",
+    "what": "الدرس السادس — التكيفات البيولوجية للكائنات في البيئة المائية",
+    "link": "./reviews/science.html#l5",
+    "plain": true
    }
   ]
  },
@@ -2504,9 +2521,9 @@ function itemNode(it){
     '<span class="licon">'+ic(meta.i)+'</span>'+
     '<div class="lbody">'+
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
-      ((it.k==='s' && !it.exam && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+'</div>')+
+      ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+'</div>')+
       '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة</div>'+
-      (it.exam && it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
+      (it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
         + (it.link3 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link3+'" target="_blank" rel="noopener">الامتحان ↗</a>' : '')
         : (it.exam && it.p2 && !it.examOnly ? '<span class="ltag" style="display:inline-block;margin-top:6px;border-style:dashed;color:var(--muted,#8b9bb4)">قيد التجهيز</span>' : ''))+
