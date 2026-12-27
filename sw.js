@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v43';
+const VERSION = 'sp-v45';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -19,7 +19,8 @@ const SHELL = [
   './reviews/arabic.html',
   './reviews/nahw.html',
   './reviews/english.html',
-  './reviews/history.html'
+  './reviews/history.html',
+  './reviews/maths.html'
 ];
 
 self.addEventListener('install', e => {
