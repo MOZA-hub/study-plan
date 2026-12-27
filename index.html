@@ -2043,6 +2043,62 @@ const WEEK = [
 const VIDEOS_BUILT_AT = "2026-12-27T12:00:00+02:00";
 const VIDEOS_BUILT = {"عربي:1": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-01-2276", "عربي:2": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-02-74e7", "عربي:3": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-03-b251", "عربي:4": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-04-7679", "عربي:5": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-05-d44f", "عربي:6": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-06-d69c", "عربي:7": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-08-31c8", "عربي:8": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-09-b871", "عربي:9": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-10-1d5c", "عربي:10": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-11-4369", "عربي:11": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-12-0076", "عربي:12": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-13-f153", "عربي:13": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-14-c69e", "عربي:14": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-15-1883", "عربي:15": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-16-420d", "عربي:16": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-28-bf98", "عربي:17": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-29-911f", "عربي:18": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-30-755d", "عربي:19": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-20-a584", "عربي:20": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-21-b2ae", "عربي:21": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-22-2ed1", "عربي:22": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-23-d614", "عربي:23": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-24-2350", "عربي:24": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-25-b773", "عربي:25": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-26-d4e9", "عربي:26": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-27-48dc", "عربي:27": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-31-8078", "عربي:28": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-32-f067", "عربي:29": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-33-b986", "عربي:30": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-34-d53e", "عربي:31": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-35-d681", "عربي:32": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-36-07d8", "عربي:33": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-37-302f", "عربي:34": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-38-e3b8", "عربي:35": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-39-f4fd", "عربي:36": "https://moza-lessons.moza-moza11222.workers.dev/l/ar-40-5b5b", "تاريخ:1": "https://moza-lessons.moza-moza11222.workers.dev/l/hi-41-1165", "تاريخ:2": "https://moza-lessons.moza-moza11222.workers.dev/l/hi-42-21ee", "تاريخ:3": "https://moza-lessons.moza-moza11222.workers.dev/l/hi-43-5694"};
 
+/* ---------- المرحلة ٢: بعد امتحان الدين (٤ يناير) لحد آخر امتحان (١٣ يناير) ---------- */
+/* كل يوم فيه مراجعة نهائية + أسئلة للمادة اللي امتحانها جاي. اللي ملوش محتوى = «قيد التجهيز» */
+const P2_AR = 'https://moza-video.moza-moza11222.workers.dev/start';
+const P2_LOGIC = 'https://logic-exam.moza-moza11222.workers.dev/';
+const P2_EXAM = 'https://moza-exams.moza-moza11222.workers.dev/';
+const PHASE2 = {
+  '2027-01-05': [
+    {subj:'عربي', what:'مراجعة نهائية — عربي (كل دروس الترم)', from:'07:00', to:'09:00', link:P2_AR},
+    {subj:'عربي', what:'أسئلة تفاعلية — عربي', from:'09:15', to:'10:45', link:P2_EXAM}
+  ],
+  '2027-01-06': [
+    {subj:'تاريخ', what:'مراجعة نهائية — تاريخ', from:'07:00', to:'09:00', link:null},
+    {subj:'تاريخ', what:'أسئلة تفاعلية — تاريخ', from:'09:15', to:'10:45', link:P2_EXAM}
+  ],
+  '2027-01-07': [
+    {subj:'فلسفة', what:'مراجعة نهائية — فلسفة', from:'07:00', to:'09:00', link:null},
+    {subj:'فلسفة', what:'أسئلة تفاعلية — فلسفة', from:'09:15', to:'10:45', link:P2_EXAM},
+    {subj:'فلسفة', what:'مراجعة نهائية — منطق', from:'11:00', to:'12:30', link:P2_LOGIC}
+  ],
+  '2027-01-08': [
+    {subj:'عربي', what:'مراجعة أخيرة — عربي (قبل الامتحان بيوم)', from:'07:00', to:'09:00', link:P2_AR},
+    {subj:'رياضيات', what:'مراجعة نهائية — رياضيات', from:'09:15', to:'11:15', link:null},
+    {subj:'رياضيات', what:'أسئلة تفاعلية — رياضيات', from:'11:30', to:'13:00', link:P2_EXAM}
+  ],
+  '2027-01-09': [
+    {subj:'عربي', what:'امتحان اللغة العربية ٨–١١', from:'08:00', to:'11:00', link:null, examOnly:true},
+    {subj:'تاريخ', what:'مراجعة نهائية — تاريخ (بعد الامتحان)', from:'14:00', to:'16:00', link:null},
+    {subj:'فلسفة', what:'مراجعة نهائية — منطق', from:'16:15', to:'17:45', link:P2_LOGIC}
+  ],
+  '2027-01-10': [
+    {subj:'تاريخ', what:'امتحان التاريخ ٨–٩:٣٠ + الفلسفة والمنطق ١٠–١١:٣٠', from:'08:00', to:'11:30', link:null, examOnly:true},
+    {subj:'رياضيات', what:'مراجعة نهائية — رياضيات', from:'14:00', to:'16:00', link:null},
+    {subj:'رياضيات', what:'أسئلة تفاعلية — رياضيات', from:'16:15', to:'17:45', link:P2_EXAM}
+  ],
+  '2027-01-11': [
+    {subj:'رياضيات', what:'امتحان الرياضيات ٨–١١', from:'08:00', to:'11:00', link:null, examOnly:true},
+    {subj:'إنجليزي', what:'مراجعة نهائية — إنجليزي', from:'14:00', to:'16:00', link:null},
+    {subj:'إنجليزي', what:'أسئلة تفاعلية — إنجليزي', from:'16:15', to:'17:45', link:P2_EXAM}
+  ],
+  '2027-01-12': [
+    {subj:'إنجليزي', what:'امتحان اللغة الإنجليزية ٨–١٠:٣٠', from:'08:00', to:'10:30', link:null, examOnly:true},
+    {subj:'علوم', what:'مراجعة نهائية — علوم', from:'14:00', to:'16:00', link:null},
+    {subj:'علوم', what:'أسئلة تفاعلية — علوم', from:'16:15', to:'17:45', link:P2_EXAM}
+  ],
+  '2027-01-13': [
+    {subj:'علوم', what:'امتحان العلوم المتكاملة ٨–١٠', from:'08:00', to:'10:00', link:null, examOnly:true}
+  ]
+};
+function phase2Of(date){
+  const rows = PHASE2[date]; if(!rows) return null;
+  return rows.map(function(r, i){
+    return {k:'s', exam:true, p2:true, subj:r.subj, from:r.from, to:r.to,
+            what:r.what, link:(r.link||null), id:date+'-p2-'+i};
+  });
+}
+
 /* ---------- أدوات ---------- */
 const $ = s => document.querySelector(s);
 const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
@@ -2111,6 +2167,10 @@ function shiftDay(items){
 let SHIFTED = {}, SHIFT_SIG = null;
 function itemsOf(di){
   const i = clamp(di,0,WEEK.length-1);
+  try{
+    const p2 = (typeof phase2Of === 'function') ? phase2Of(WEEK[i].date) : null;
+    if(p2 && p2.length) return p2;
+  }catch(e){}
   const sig = startOf();
   if(SHIFT_SIG !== sig){ SHIFTED = {}; SHIFT_SIG = sig; }
   if(!SHIFTED[i]) SHIFTED[i] = shiftDay(WEEK[i].items);
@@ -2421,7 +2481,8 @@ function itemNode(it){
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
       ((it.k==='s' && !it.exam && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+'</div>')+
       '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة</div>'+
-      (it.exam ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+(it.link||EXAM_APP)+'" target="_blank" rel="noopener">افتح الامتحان في MOZA EXAM ↗</a>' : '')+
+      (it.exam && it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
+        : (it.exam && it.p2 && !it.examOnly ? '<span class="ltag" style="display:inline-block;margin-top:6px;border-style:dashed;color:var(--muted,#8b9bb4)">قيد التجهيز</span>' : ''))+
     '</div>'+
     (it.k==='s'
       ? '<button type="button" class="ltick'+(on?' on':'')+'" data-k="'+it.id+'" aria-pressed="'+on+'" aria-label="علّم على '+it.subj+'">'+ic('i-check')+'</button>'
