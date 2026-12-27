@@ -2882,6 +2882,16 @@ function bellApi(){
 }
 function bellMode(){ return S.bellMode === 'notify' ? 'notify' : 'page'; }
 let PUSH_STATE = 'unknown';
+(function bellStateCss(){
+  try{
+    const s = document.createElement('style');
+    s.id = 'bellStateCss';
+    s.textContent = '.iconbtn.bell.pushon{color:var(--brand);border-color:var(--brand);box-shadow:0 0 0 3px rgba(38,214,148,.18)}' +
+                    '.iconbtn.bell.pusherr{color:#e06a6a;border-color:#e06a6a}' +
+                    '.iconbtn.bell.pushwait{opacity:.55}';
+    document.head.appendChild(s);
+  }catch(e){}
+})();
 function pushStateText(){
   if(PUSH_STATE === 'on') return 'الإشعارات متسجلة ✓ — هتوصلك والتطبيق مقفول.';
   if(PUSH_STATE === 'pending') return 'بسجّل الإشعارات…';
