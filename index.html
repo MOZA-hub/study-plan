@@ -740,6 +740,7 @@ body{padding-bottom:0}
       <div id="prList"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn ghost" type="button" id="prBell">فعّل تنبيه الصلاة</button>
+        <button class="btn ghost" type="button" id="prBatt">استثناء من تحسين البطارية</button>
         <button class="btn primary" type="button" id="prPush">فعّل إشعارات الصلوات (والتطبيق مقفول)</button>
       </div>
       <p class="tiny muted" id="prPushNote" style="margin-top:8px"></p>
@@ -3018,6 +3019,10 @@ const PRAY = [
   {k:'Asr', n:'العصر'}, {k:'Maghrib', n:'المغرب'}, {k:'Isha', n:'العشاء'}
 ];
 function prCache(){ if(!S.prayers || typeof S.prayers!=='object') S.prayers = {}; return S.prayers; }
+function prOn(){ if(!S.prOn || typeof S.prOn!=='object'){ S.prOn = {Fajr:true, Sunrise:false, Dhuhr:true, Asr:true, Maghrib:true, Isha:true}; save(); } return S.prOn; }
+function pushPrayerPrefs(){
+  try{ if(window.AndroidApp && AndroidApp.setPrayerPrefs) AndroidApp.setPrayerPrefs(JSON.stringify(prOn())); }catch(e){}
+}
 function prClean(t){ return String(t||'').replace(/\s*\(.*\)\s*$/,'').trim(); }
 function prFetchMonth(y,m){
   const url = 'https://api.aladhan.com/v1/calendarByCity/'+y+'/'+m+'?city=Helwan&country=Egypt&method=5';
@@ -3081,11 +3086,16 @@ function renderPrayers(){
       ? ('الصلاة الجاية: ' + nx.p.n + ' ' + minLabel(nx.at) + ' · بعد ' + (nx.inMin < 60 ? nx.inMin + ' دقيقة' : Math.floor(nx.inMin/60) + ' س و ' + (nx.inMin%60) + ' د'))
       : 'خلصت صلوات النهاردة — ربنا يتقبل 🤍';
   }
+  const onMap = prOn();
   box.innerHTML = PRAY.map(p=>{
     const on = nx && nx.p.k === p.k;
-    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">'+
+    const enabled = !!onMap[p.k];
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">'+
       '<span style="font-weight:'+(on?'800':'600')+';color:'+(on?'var(--brand)':'var(--ink)')+'">'+p.n+(on?' ← الجاية':'')+'</span>'+
-      '<b style="font-variant-numeric:tabular-nums">'+minLabel(prMin(t[p.k]))+'</b></div>';
+      '<span style="display:flex;align-items:center;gap:8px">'+
+        '<b style="font-variant-numeric:tabular-nums">'+minLabel(prMin(t[p.k]))+'</b>'+
+        '<button type="button" class="prtog" data-k="'+p.k+'" aria-label="'+p.n+'" style="font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:'+(enabled?'var(--brand)':'transparent')+';color:'+(enabled?'#04231a':'var(--muted,#8b9bb4)')+'">'+(enabled?'منبه ✓':'منبه ✗')+'</button>'+
+      '</span></div>';
   }).join('');
 }
 function prNotify(p){
@@ -3106,7 +3116,9 @@ function prAlertTick(){
   const t = prToday(); if(!t) return;
   if(!S.prAlerted || S.prAlerted.date !== todayISO()) S.prAlerted = {date: todayISO(), done: {}};
   const cur = prNowMin();
+  const onMap = prOn();
   PRAY.forEach(p=>{
+    if(!onMap[p.k]) return;
     const m = prMin(t[p.k]);
     if(cur >= m && cur - m <= 2 && !S.prAlerted.done[p.k]){
       S.prAlerted.done[p.k] = true; save(); prNotify(p);
@@ -3122,7 +3134,27 @@ function bindPrayers(){
       toast(p === 'granted' ? 'تمام — هيوصلك إشعار مع كل صلاة' : 'هينبهك جوه الصفحة بصوت واهتزاز');
     });
   });
+  const box = document.getElementById('prList');
+  if(box) box.addEventListener('click', (ev)=>{
+    const b = ev.target && ev.target.closest ? ev.target.closest('.prtog') : null;
+    if(!b) return;
+    const k = b.getAttribute('data-k');
+    const m = prOn();
+    m[k] = !m[k]; save();
+    renderPrayers(); pushPrayerPrefs();
+    toast(m[k] ? ('منبه ' + (PRAY.find(x=>x.k===k)||{}).n + ' شغال') : ('منبه ' + (PRAY.find(x=>x.k===k)||{}).n + ' مقفول'));
+  });
+  const bt = document.getElementById('prBatt');
+  if(bt) bt.addEventListener('click', ()=>{
+    if(window.AndroidApp && AndroidApp.requestBatteryExemption){
+      AndroidApp.requestBatteryExemption();
+      toast('اختار «سماح» عشان المنبه يشتغل والتطبيق مقفول');
+    } else {
+      toast('الاستثناء ده في تطبيق الأندرويد بس — من المتصفح مش محتاج.');
+    }
+  });
   renderPrayers();
+  pushPrayerPrefs();
   prEnsure().then(renderPrayers).catch(()=>{});
   setInterval(renderPrayers, 30000);
   setInterval(prAlertTick, 20000);
