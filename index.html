@@ -2881,6 +2881,47 @@ function bellApi(){
   }catch(e){ return 'none'; }
 }
 function bellMode(){ return S.bellMode === 'notify' ? 'notify' : 'page'; }
+let PUSH_STATE = 'unknown';
+function pushStateText(){
+  if(PUSH_STATE === 'on') return 'الإشعارات متسجلة ✓ — هتوصلك والتطبيق مقفول.';
+  if(PUSH_STATE === 'pending') return 'بسجّل الإشعارات…';
+  if(PUSH_STATE === 'error') return 'الإشعارات مش متسجلة — ' + (S.pushErr || 'فشل الاشتراك');
+  if(PUSH_STATE === 'off') return 'الإشعارات مش متسجلة — دوس الجرس عشان تسجلها.';
+  return 'بنتأكد من حالة الإشعارات…';
+}
+function paintBellPush(){
+  const b = $('#bellBtn'); if(!b) return;
+  b.classList.toggle('pushon', PUSH_STATE === 'on');
+  b.classList.toggle('pusherr', PUSH_STATE === 'error');
+  b.classList.toggle('pushwait', PUSH_STATE === 'pending');
+  b.title = pushStateText();
+  const n = $('#remNote');
+  if(n && (PUSH_STATE === 'error' || PUSH_STATE === 'pending' || PUSH_STATE === 'on')) n.textContent = pushStateText();
+}
+async function detectPushState(){
+  try{
+    if(!('serviceWorker' in navigator) || !('PushManager' in window)){ PUSH_STATE = 'off'; paintBellPush(); return; }
+    const reg = await navigator.serviceWorker.getRegistration();
+    if(!reg){ PUSH_STATE = 'off'; paintBellPush(); return; }
+    const sub = await reg.pushManager.getSubscription();
+    PUSH_STATE = sub ? 'on' : 'off';
+  }catch(e){ PUSH_STATE = 'off'; }
+  paintBellPush();
+}
+async function ensurePushFromBell(){
+  if(PUSH_STATE === 'pending') return;
+  if(PUSH_STATE === 'on'){ toast('الإشعارات متسجلة ✓', 6000); return; }
+  PUSH_STATE = 'pending'; paintBellPush();
+  const res = await pushSubscribe({clearStale:true});
+  if(res && res.ok){ PUSH_STATE = 'on'; S.pushErr = ''; }
+  else { PUSH_STATE = 'error'; S.pushErr = (res && res.reason) || 'فشل الاشتراك'; }
+  save(); paintBellPush();
+  if(PUSH_STATE === 'error'){
+    toast('الإشعارات مش راضية تتسجل: ' + S.pushErr + ' — افتح كارت الصلوات وشوف التشخيص.', 15000);
+    const c = document.getElementById('prayerCard');
+    if(c) c.scrollIntoView({block:'center'});
+  }
+}
 function paintBell(){
   const b = $('#bellBtn'); if(!b) return;
   b.classList.toggle('on', !!S.remind);
@@ -2925,6 +2966,9 @@ function bellOn(mode, msg){
   toast(msg, 8000);
 }
 function toggleBell(){
+  if(!S.remind){
+    ensurePushFromBell().catch(e=>{ PUSH_STATE='error'; S.pushErr=(e&&e.message)||'خطأ'; save(); paintBellPush(); });
+  }
   if(S.remind){
     S.remind = false; S.remindDay = ''; TITLE_ALERT = ''; save(); paintBell(); remTick();
     if(!T.running) document.title = PAGE_TITLE;
@@ -3251,7 +3295,8 @@ function withTimeout(promise, ms, label){
     new Promise((_, rej)=> setTimeout(()=> rej(new Error('انتهى الوقت (' + label + ')')), ms))
   ]);
 }
-async function pushSubscribe(){
+async function pushSubscribe(opts){
+  opts = opts || {};
   const d = pushDiag();
   const log = [diagLine(d)];
   const fail = (msg) => { log.push('✗ ' + msg); prPushNote(log.join('\n')); };
@@ -3262,7 +3307,7 @@ async function pushSubscribe(){
     if(!d.sw) log.push('Service Worker مش مدعوم.');
     if(!d.push) log.push('Push API مش مدعوم — غالبًا نسخة كروم قديمة جدًا.');
     prPushNote(log.join('\n'));
-    return;
+    return {ok:false, reason:'المتصفح مش بيدعم إشعارات والتطبيق مقفول'};
   }
 
   /* 1) الإذن */
@@ -3271,7 +3316,7 @@ async function pushSubscribe(){
     log.push('الإذن مرفوض من إعدادات الموقع.');
     log.push(PR_PUSH_STEPS);
     prPushNote(log.join('\n'));
-    return;
+    return {ok:false, reason:'الإذن مرفوض من إعدادات الموقع'};
   }
   if(perm !== 'granted'){
     try { perm = await withTimeout(askPermission(), 30000, 'طلب الإذن'); }
@@ -3280,7 +3325,7 @@ async function pushSubscribe(){
     if(perm !== 'granted'){
       log.push(PR_PUSH_STEPS);
       prPushNote(log.join('\n'));
-      return;
+      return {ok:false, reason:'الإذن مرفوض من إعدادات الموقع'};
     }
   }
 
@@ -3295,25 +3340,30 @@ async function pushSubscribe(){
     log.push('Service Worker: ' + (reg ? (reg.active ? 'شغال ✓' : 'مسجل بس مش active') : 'مش موجود'));
   } catch(e){
     fail('تسجيل الـservice worker: ' + e.message);
-    return;
+    return {ok:false, reason:'الـservice worker مش شغال'};
   }
-  if(!reg){ fail('الـservice worker مش متاح.'); return; }
+  if(!reg){ fail('الـservice worker مش متاح.'); return {ok:false, reason:'الـservice worker مش متاح'}; }
 
   /* 3) الاشتراك */
   let sub = null;
   try {
     sub = await withTimeout(reg.pushManager.getSubscription(), 10000, 'getSubscription');
     log.push('اشتراك موجود: ' + (sub ? 'أيوه' : 'لأ'));
+    if(sub && opts.clearStale){
+      try{ await sub.unsubscribe(); log.push('شيلت الاشتراك القديم قبل إعادة التسجيل.'); }catch(e){ log.push('فشل شيل القديم: ' + e.message); }
+      sub = null;
+    }
     if(!sub){
       sub = await subscribeWithRetry(reg, log);
     }
     log.push('الاشتراك: ' + (sub ? 'تم ✓' : 'فشل'));
   } catch(e){
     log.push('✗ فشل الاشتراك.');
-    pushReason(e).forEach(l => log.push(l));
+    const rs = pushReason(e);
+    rs.forEach(l => log.push(l));
     log.push('لو كل المحاولات فشلت: دوس «إعادة ضبط الاشتراك» وجرّب تاني.');
     prPushNote(log.join('\n'));
-    return;
+    return {ok:false, reason: rs[0].replace('السبب: ',''), detail: rs.join(' ')};
   }
 
   /* 4) إرسال الاشتراك للسيرفر */
@@ -3324,10 +3374,13 @@ async function pushSubscribe(){
     const txt = await r.text();
     log.push('السيرفر: ' + r.status + ' ' + txt.slice(0, 80));
     if(r.ok){ log.push('تمام ✓ الإشعارات اتفعّلت.'); try{ S.pushSub = JSON.stringify(sub); save(); }catch(e){} }
+    prPushNote(log.join('\n'));
+    return {ok: !!r.ok, reason: r.ok ? '' : ('السيرفر رفض الاشتراك (' + r.status + ')')};
   } catch(e){
     log.push('✗ السيرفر مردش: ' + e.message + ' — الاشتراك متسجل على الجهاز بس.');
   }
   prPushNote(log.join('\n'));
+  return {ok:false, reason:'السيرفر مش رادّ'};
 }
 function bindPush(){
   const b = document.getElementById('prPush');
@@ -3339,6 +3392,7 @@ function bindPush(){
   if(rs) rs.addEventListener('click', ()=> pushReset().catch(e=> prPushNote('خطأ: ' + (e && e.message ? e.message : String(e)))));
   const d = pushDiag();
   prPushNote(diagLine(d));
+  detectPushState();
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e=>{
     if(e.data && e.data.type === 'open-prayers'){
       const c = document.getElementById('prayerCard');
