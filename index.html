@@ -2203,78 +2203,6 @@ function toggle(id){
 /* ---------- توزيع الدروس على البلوكات ---------- */
 const EPOCH = new Date(2026,11,26);
 function weekNum(){ const d=new Date(); d.setHours(0,0,0,0); return Math.max(0, Math.floor((d-EPOCH)/604800000)); }
-const LMAP = {};
-function curMin(){ const d=new Date(); return d.getHours()*60 + d.getMinutes(); }
-/* توزيع الدروس: اللي فات ومحدش علّم عليه بيترحّل لأول مساحة فاضية في نفس المادة، ويفضل يترحّل لحد ما يتعلّم */
-function buildLessonMap(){
-  Object.keys(LMAP).forEach(k=>delete LMAP[k]);
-  const cur = {}, last = {};
-  const wn = weekNum();
-  Object.keys(LESSONS).forEach(s=>{ cur[s] = (wn*3) % LESSONS[s].length; });
-  const pend = {};
-  const ti = todayIdx();
-  const cm = curMin();
-  WEEK.forEach((w,di)=>{
-    const items = itemsOf(di);
-    const dayRows = [];
-    items.forEach(it=>{
-      if(it.k!=='s' || it.exam) return;
-      const arr = LESSONS[it.subj]; if(!arr || !it.id) return;
-      const dur = itemMin(it);
-      const n = dur >= 90 ? 3 : 2;
-      const q = pend[it.subj] || (pend[it.subj] = []);
-      const list = [];
-      while(list.length < n && q.length){
-        const c = q.shift();
-        list.push({t:c.t, n:c.n, late:true, lateFrom:c.missedOn});
-      }
-      if(list.length < n){
-        let start;
-        if(it.part === 'حل' && last[it.subj] != null){ start = last[it.subj]; }
-        else { start = cur[it.subj] % arr.length; cur[it.subj] = (start + n) % arr.length; last[it.subj] = start; }
-        let k = 0, guard = 0;
-        while(list.length < n && guard < arr.length*2){
-          const idx = (start + k) % arr.length; k++; guard++;
-          const nn = idx + 1;
-          if(list.some(x => x.n === nn && !x.late)) continue;
-          list.push({t: arr[idx], n: nn});
-        }
-      }
-      const a0 = mins(it.from), b0 = mins(it.to), step = (b0-a0)/n;
-      list.forEach((x,k)=>{ x.from = Math.round(a0 + k*step); x.to = Math.round(a0 + (k+1)*step); });
-      LMAP[it.id] = { list, range: (list.length>1 ? ('من درس '+list[0].n + ' لدرس '+list[list.length-1].n + ' · '+list.length+' دروس') : ('درس '+list[0].n)) };
-      dayRows.push({it, list});
-    });
-    if(di <= ti){
-      dayRows.forEach(row=>{
-        const ended = (di < ti) || (mins(row.it.to) <= cm);
-        if(!ended) return;
-        row.list.forEach(x=>{
-          if(isL(row.it.subj, x.n)) return;
-          (pend[row.it.subj] || (pend[row.it.subj] = [])).push({n:x.n, t:x.t, missedOn: x.lateFrom || w.date});
-        });
-      });
-    }
-  });
-}
-function blockTone(id){
-  for(let di=0; di<WEEK.length; di++){
-    const items = itemsOf(di); let k = 0;
-    for(const it of items){
-      if(it.k==='s' && !it.exam){ if(it.id === id) return (k % 10) + 1; k++; }
-    }
-  }
-  return 1;
-}
-function lateChip(x){
-  if(!x || !x.late) return '';
-  let lbl = '';
-  try{
-    const p = String(x.lateFrom||'').split('-').map(Number);
-    if(p.length === 3) lbl = ' ' + p[2] + ' ' + AR_M[p[1]-1];
-  }catch(e){}
-  return '<span class="latechip" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #7a5a22;background:rgba(240,180,90,.12);color:#f0b45a;font-size:11px;margin-inline-start:6px">⏰ متأخر من يوم'+lbl+'</span>';
-}
 /* ---------- فيديوهات الشرح ---------- */
 const VIDEO_URL_DEFAULT = 'https://drive.google.com/uc?export=download&id=1Wdh3KqSAewGrJDQ7lD_Y9uSbrkM7aplz';
 const SUBJID2AR = {ar:'عربي', math:'رياضيات', sci:'علوم', hist:'تاريخ', en:'إنجليزي', de:'ألماني', phil:'فلسفة', prog:'برمجة'};
@@ -2372,30 +2300,51 @@ const isL = (s,n) => !!S.done[LKEY(s,n)];
 function subjDone(s){ let d=0; (LESSONS[s]||[]).forEach((t,i)=>{ if(isL(s,i+1)) d++; }); return d; }
 function subjLeft(s){ const tot=(LESSONS[s]||[]).length; return tot - subjDone(s); }
 
+function curMin(){ const d=new Date(); return d.getHours()*60 + d.getMinutes(); }
 const LPLAN = {};
 function buildLessonPlan(){
   Object.keys(LPLAN).forEach(k=>delete LPLAN[k]);
   const ptr = {};
   Object.keys(LESSONS).forEach(s=>{ ptr[s]=1; });
+  const pend = {};
+  const ti = todayIdx();
+  const cm = curMin();
   WEEK.forEach((day,di)=>{
+    const rows = [];
     itemsOf(di).forEach(it=>{
-      if(it.k!=='s' || it.exam || it.range) return;   /* بلوكات المراجعة مش دروس جديدة */
+      if(it.k!=='s' || it.exam || it.range) return;
       const s = it.subj; if(!LESSONS[s]) return;
-      const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);   /* كل درس نص ساعة */
+      const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);
       const picked = [];
+      const q = pend[s] || (pend[s] = []);
+      while(picked.length < cap && q.length){
+        const c = q.shift();
+        picked.push({t:c.t, n:c.n, late:true, lateFrom:c.missedOn});
+      }
       let guard = 0;
       while(picked.length < cap && guard < 500){
         guard++;
         const arr = LESSONS[s]; const n = ptr[s];
         if(n > arr.length) break;
         ptr[s] = n + 1;
-        if(isL(s,n)) continue;               /* خلصه قبل كده */
+        if(isL(s,n)) continue;
         picked.push({t: arr[n-1], n: n});
       }
       const a0 = mins(it.from), b0 = mins(it.to), step = picked.length ? (b0-a0)/picked.length : 0;
       picked.forEach((x,i)=>{ x.from = Math.round(a0+i*step); x.to = Math.round(a0+(i+1)*step); });
       LPLAN[it.id] = picked;
+      rows.push({it, picked});
     });
+    if(di <= ti){
+      rows.forEach(r=>{
+        const ended = (di < ti) || (mins(r.it.to) <= cm);
+        if(!ended) return;
+        r.picked.forEach(x=>{
+          if(isL(r.it.subj, x.n)) return;
+          (pend[r.it.subj] || (pend[r.it.subj] = [])).push({n:x.n, t:x.t, missedOn: x.lateFrom || day.date});
+        });
+      });
+    }
   });
 }
 
