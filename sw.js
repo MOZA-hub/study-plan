@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v64';
+const VERSION = 'sp-v65';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -43,8 +43,17 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
+    // مش بنمسح النسخ القديمة غير لما نتأكد إن النسخة الجديدة فيها صفحة الخطة فعلًا (مش PDF)
+    let ok = false;
+    try {
+      const c = await caches.open(VERSION);
+      const r = await c.match('./index.html');
+      ok = !!(r && (r.headers.get('content-type') || '').indexOf('text/html') !== -1);
+    } catch (err) { ok = false; }
+    if (ok) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
+    }
     await self.clients.claim();
   })());
 });
@@ -70,18 +79,39 @@ self.addEventListener('fetch', e => {
   }
 
   // الصفحة نفسها: نحاول النت الأول عشان أي تحديث يبان، ولو مفيش نت نرجع للنسخة المحفوظة
+  // مهم: أي تنقّل تاني (زي ملف ملخص PDF) مينفعش يتخزن مكان صفحة الخطة، وإلا الخطة نفسها تفتح على الـPDF
   if (req.mode === 'navigate') {
+    const scopePath = new URL(self.registration.scope).pathname;
+    const isApp = (url.pathname === scopePath || url.pathname === scopePath + 'index.html' || url.pathname === scopePath.replace(/\/$/, ''));
     e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      const cachedApp = async () => {
+        // آخر أمان: لو النسخة الجديدة لسه ما نزّلتش الصفحة (نت قطع وقت التحديث) ندوّر في الكاشات القديمة كمان
+        const names = [VERSION].concat((await caches.keys()).filter(k => k !== VERSION));
+        for (let n = 0; n < names.length; n++) {
+          const cc = await caches.open(names[n]);
+          const keys = ['./index.html', scopePath, './'];
+          for (let i = 0; i < keys.length; i++) {
+            const r = await cc.match(keys[i]);
+            if (r && (r.headers.get('content-type') || '').indexOf('text/html') !== -1) return r;
+          }
+        }
+        return null;
+      };
+      if (!isApp) {
+        // ملف ملخص أو أي صفحة تانية: من النت زي ما هي، ولو مفيش نت نرجّعه للخطة بدل صفحة فاضية
+        try { return await fetch(req); }
+        catch (err) { return (await cachedApp()) || Response.error(); }
+      }
       try {
         const fresh = await fetch(req, { cache: 'no-store', redirect: 'follow' });
-        if (fresh && fresh.ok) {
-          const c = await caches.open(VERSION);
+        const ct = (fresh && fresh.headers.get('content-type')) || '';
+        if (fresh && fresh.ok && ct.indexOf('text/html') !== -1) {
           await c.put('./index.html', fresh.clone());
         }
         return fresh;
       } catch (err) {
-        const c = await caches.open(VERSION);
-        return (await c.match('./index.html')) || (await c.match('./')) || Response.error();
+        return (await cachedApp()) || Response.error();
       }
     })());
     return;
