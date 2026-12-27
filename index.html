@@ -918,7 +918,8 @@ const SUBJ = {
  'برمجة':       {c:'var(--prog)',  i:'i-code'},
  'برمجة (عملي)':{c:'var(--prog2)', i:'i-term'},
  'رياضة':       {c:'var(--ok)',    i:'i-fire'},
- 'مراجعة الأسبوع':{c:'var(--brand)', i:'i-fire'}
+ 'مراجعة الأسبوع':{c:'var(--brand)', i:'i-fire'},
+ 'سيسكو':        {c:'#5aa9e6',      i:'i-term'}
 };
 
 /* الامتحانات: غير أساسية ٣–٤ يناير، أساسية ٩–١٣ يناير ٢٠٢٧ */
@@ -2203,7 +2204,7 @@ function shiftDay(items){
   return out.slice().sort((x,y)=> HMIN(x.from) - HMIN(y.from));
 }
 let SHIFTED = {}, SHIFT_SIG = null;
-function itemsOf(di){
+function itemsOfBase(di){
   const i = clamp(di,0,WEEK.length-1);
   try{
     const p2 = (typeof phase2Of === 'function') ? phase2Of(WEEK[i].date) : null;
@@ -2218,6 +2219,22 @@ function itemsOf(di){
   }catch(e){}
   return SHIFTED[i];
 }
+
+/* جرانت سيسكو: بلوك ٣٠ دقيقة في آخر اليوم — من ٢٨ ديسمبر لـ ٢ يناير، وبعد أيام الامتحانات */
+const CISCO_DATES = ['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02'];
+function ciscoBlock(di, items){
+  const date = WEEK[clamp(di,0,WEEK.length-1)].date;
+  if(CISCO_DATES.indexOf(date) < 0) return items;
+  const studies = items.filter(x=>x.k==='s' || x.k==='l');
+  const src = studies.length ? studies : items;
+  if(!src.length) return items;
+  const end = Math.max.apply(null, src.map(x=>HMIN(x.to)));
+  const it = {k:'s', id: date+'-سيسكو-0', subj:'سيسكو', part:'جرانت',
+              from: HHMM(end), to: HHMM(end+30),
+              what:'Python والأمن السيبراني — جرانت سيسكو (مفيش مواعيد ثابتة، ده وقتك المخصص)'};
+  return items.concat([it]);
+}
+function itemsOf(di){ return ciscoBlock(di, itemsOfBase(di)); }
 function renderStart(){
   const inp = document.getElementById('startTime'); if(!inp) return;
   const items = itemsOf(todayIdx());
