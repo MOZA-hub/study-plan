@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v58';
+const VERSION = 'sp-v59';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
