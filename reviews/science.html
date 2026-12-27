@@ -173,6 +173,10 @@ wrap.addEventListener('click', e => {
     refresh();
   }
 });
+
+// deep link: #lN opens lesson N+1 (used by the plan's chip)
+function goHash(){ var m=/^#l(\d+)$/.exec(location.hash||''); if(!m) return; var c=document.getElementById('l'+m[1]); if(c){ try{ c.scrollIntoView({block:'start'}); }catch(e){ c.scrollIntoView(); } } }
+goHash(); window.addEventListener('load', goHash); window.addEventListener('hashchange', goHash);
 </script>
 </body>
 </html>
