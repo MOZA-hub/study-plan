@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3">
+<title>MOZA · مراجعة نهائية</title>
+<style>
+:root{--navy:#12203a;--gold:#f08c1a;--ink:#1b2433;--soft:#6b7484;--line:#e2e8f0;--ok:#12805c;--bad:#c0392b;--bg:#f6f8fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.9}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+ background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Ctext x='150' y='130' font-family='Arial' font-size='44' font-weight='700' fill='%2312203a' fill-opacity='0.05' text-anchor='middle' transform='rotate(-28 150 130)'%3EMOZA%3C/text%3E%3C/svg%3E");
+ background-repeat:repeat}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 14px 8px;box-shadow:0 2px 10px rgba(18,32,58,.25)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;letter-spacing:.28em;font-size:15px;color:#fff}
+.brand span{color:var(--gold)}
+.hsub{font-size:13px;opacity:.85;margin-top:2px}
+.score{font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.bar{height:5px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+main{position:relative;z-index:1;padding:14px 12px 60px;max-width:820px;margin:0 auto}
+nav{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;-webkit-overflow-scrolling:touch}
+nav a{flex:0 0 auto;font-size:13px;text-decoration:none;color:var(--navy);background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:999px}
+nav a.done{background:#e8f7f1;border-color:#bfe6d6;color:var(--ok)}
+.card{position:relative;background:#fff;border-radius:16px;padding:16px 15px 14px;margin:0 0 16px;box-shadow:0 2px 12px rgba(18,32,58,.07);border:1px solid #eef2f7}
+.card .wm{position:absolute;top:9px;left:12px;font-size:11px;letter-spacing:.3em;color:var(--navy);opacity:.35;font-weight:800}
+.unit{display:inline-block;max-width:100%;font-size:12px;background:var(--navy);color:#fff;padding:3px 10px;border-radius:8px;margin-bottom:8px}
+h2{font-size:19px;margin:2px 0 10px;line-height:1.55}
+h2 .pg{font-size:13px;color:var(--soft);font-weight:400}
+ul.pts{margin:0 0 10px;padding:0 18px 0 0}
+ul.pts li{margin-bottom:7px}
+.note{background:#fff8ec;border:1px solid #f6dcb4;border-right:4px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:15.5px;margin:10px 0 4px}
+.note b{color:#8a4b00}
+.qhead{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:700;color:var(--navy);font-size:16px}
+.qhead:after{content:"";flex:1;height:1px;background:var(--line)}
+.q{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;background:#fcfdff}
+.qt{font-size:16px;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;font-size:15.5px;font-family:inherit;color:var(--ink);text-align:right;cursor:pointer;width:100%}
+.opt:active{transform:scale(.995)}
+.opt .k{flex:0 0 24px;height:24px;border-radius:7px;background:#eef2f8;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.opt.ok{border-color:var(--ok);background:#e9f7f1}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:#fdeeec}
+.opt.no .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default;opacity:.95}
+.fb{font-size:14.5px;margin-top:8px;display:none}
+.fb.show{display:block}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--bad)}
+.fb .ans{color:var(--ink);display:block;margin-top:4px;background:#f4f7fb;border-radius:8px;padding:7px 10px}
+.reveal{font-size:14px;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:7px 13px;font-family:inherit;cursor:pointer}
+.ansbox{display:none;margin-top:8px;background:#f4f7fb;border-radius:8px;padding:8px 11px;font-size:15px}
+.ansbox.show{display:block}
+.m{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.n{direction:ltr;unicode-bidi:isolate-override;white-space:nowrap}
+footer{text-align:center;color:var(--soft);font-size:12.5px;padding:10px 0 30px}
+.lat{display:inline;direction:ltr;unicode-bidi:isolate}
+.qt{display:flex;gap:6px;align-items:baseline}
+.qtxt{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <div class="brand">MO<span>ZA</span></div>
+      <div class="hsub" id="subj"></div>
+    </div>
+    <div class="score" id="score" dir="ltr">0 / 0</div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <div id="lessons"></div>
+  <footer>MOZA · مراجعة نهائية · المحتوى من كتاب الوزارة بأرقام صفحاته</footer>
+</main>
+<script>
+const DATA = {"subj": "اللغة العربية", "grade": "الصف الأول الثانوي", "term": "الفصل الدراسي الأول", "slug": "exam-arabic", "kind": "review", "lessons": [{"u": "", "n": "١", "t": "امتحان شامل على منهج العربي كله", "p": "", "pts": ["الامتحان شامل على منهج اللغة العربية للصف الأول الثانوي في الفصل الدراسي الأول.", "عدد الأسئلة ٥٠ سؤالًا: ٤٤ سؤال اختيار من متعدد و٦ سؤالًا مفتوحًا.", "العدّاد فوق بيعدّ الـMCQ الصح بس؛ الأسئلة المفتوحة اكتب إجابتك في المساحة اللي تحتها ثم اضغط «اعرض الإجابة» تقارن.", "نموذج الإجابة هو الإجابة النموذجية المعتمدة على كتاب الوزارة."], "note": "خد بالك: الامتحان ده مراجعة نهائية، فحاول تحله كله في وقت واحد من غير ما تفتح الإجابة، وبعد ما تخلص راجع غلطك.", "qs": [{"q": "حاتم الطائي من قبيلة:", "o": ["قريش", "طيء", "عبس"], "a": "طيء", "c": 1}, {"q": "من هو حاتم الطائي؟", "o": null, "a": "شاعر جاهلي من أهل نجد، ضُرب به المثل في الجود والكرم", "c": null}, {"q": "اذكر كنية حاتم الطائي.", "o": null, "a": "أبو سفانة", "c": null}, {"q": "كان حاتم يعطي قبل أن:", "o": ["يُسأل", "يمنع", "يسافر"], "a": "يُسأل", "c": 0}, {"q": "صح أم خطأ: حاتم الطائي شاعر إسلامي.", "o": null, "a": "خطأ؛ جاهلي", "c": null}, {"q": "كان وأخواتها تدخل على الجملة الاسمية فـ:", "o": ["ترفع الخبر", "ترفع المبتدأ وتنصب الخبر", "تنصب الاسم والخبر"], "a": "ترفع المبتدأ وتنصب الخبر", "c": 1}, {"q": "اسم كان مرفوع وخبرها:", "o": ["مرفوع", "منصوب", "مجرور"], "a": "منصوب", "c": 1}, {"q": "كان وأخواتها تكون تامة إذا:", "o": ["اكتفت بمرفوعها ولم تحتج منصوبًا", "احتاجت خبرًا", "حُذف اسمها"], "a": "اكتفت بمرفوعها ولم تحتج منصوبًا", "c": 0}, {"q": "من أفعال المقاربة:", "o": ["عسى وحرى", "كاد وكرب وأوشك", "أخذ وطفق وشرع"], "a": "كاد وكرب وأوشك", "c": 1}, {"q": "من أفعال الشروع:", "o": ["أخذ وطفق وشرع", "كاد وأوشك", "عسى واخلولق"], "a": "أخذ وطفق وشرع", "c": 0}, {"q": "أي فعل يجب اقتران خبره بأن؟", "o": ["كاد", "كرب", "حرى"], "a": "حرى", "c": 2}, {"q": "خبر أفعال المقاربة والرجاء والشروع جملة فعلية فعلها:", "o": ["ماضٍ", "مضارع", "أمر"], "a": "مضارع", "c": 1}, {"q": "أي فعل يمتنع اقتران خبره بأن؟", "o": ["أفعال الشروع", "أوشك", "عسى"], "a": "أفعال الشروع", "c": 0}, {"q": "أعرب «أوشك المطر أن ينزل»: خبر أوشك هو:", "o": ["المطر", "أن ينزل", "أوشك"], "a": "أن ينزل", "c": 1}, {"q": "صح أم خطأ: كاد وأوشك يصح منهما المضارع.", "o": null, "a": "صح", "c": null}, {"q": "قائل نص «عتاب تسامى للعلا» هو:", "o": ["امرؤ القيس", "السموأل", "كعب بن زهير"], "a": "السموأل", "c": 1}, {"q": "نص «عتاب تسامى للعلا» من العصر:", "o": ["الجاهلي", "الإسلامي", "الأموي"], "a": "الجاهلي", "c": 0}, {"q": "الغرض الشعري في النص:", "o": ["الرثاء", "العتاب مع التسامي والفخر", "الغزل"], "a": "العتاب مع التسامي والفخر", "c": 1}, {"q": "مقياس المفاضلة بين الناس في النص وفي الآية:", "o": ["الكثرة", "المال", "التقوى"], "a": "التقوى", "c": 2}, {"q": "«وما أخمدت نارٌ لنا دون طارق» — كناية عن:", "o": ["الكرم", "البخل", "القوة"], "a": "الكرم", "c": 0}, {"q": "أسلوب الشرط في البيت الأول يفيد:", "o": ["الاستبعاد", "التقرير والتأكيد", "التمني"], "a": "التقرير والتأكيد", "c": 1}, {"q": "أقسام البلاغة ثلاثة هي:", "o": ["المعاني والبيان والبديع", "التشبيه والاستعارة والكناية", "الجناس والطباق والمقابلة"], "a": "المعاني والبيان والبديع", "c": 0}, {"q": "علم البيان يشمل:", "o": ["الطباق والمقابلة", "التشبيه والاستعارة والكناية والمجاز المرسل", "المطابقة لمقتضى الحال"], "a": "التشبيه والاستعارة والكناية والمجاز المرسل", "c": 1}, {"q": "التعبير المجازي هو استخدام اللفظ في:", "o": ["ما وُضع له", "غير ما وُضع له لعلاقة مع قرينة", "غير ما وُضع له بلا قرينة"], "a": "غير ما وُضع له لعلاقة مع قرينة", "c": 1}, {"q": "«كان الجوع ينهش الأمعاء» تعبير:", "o": ["حقيقي", "مجازي", "كناية"], "a": "مجازي", "c": 1}, {"q": "القرينة في التعبير المجازي وظيفتها:", "o": ["تمنع إرادة المعنى الحقيقي", "تُلغى المعنى", "تكرر المعنى"], "a": "تمنع إرادة المعنى الحقيقي", "c": 0}, {"q": "من محسنات علم البديع:", "o": ["التشبيه والكناية", "الجناس والطباق والمقابلة", "المجاز المرسل"], "a": "الجناس والطباق والمقابلة", "c": 1}, {"q": "سبب تسمية العصر الجاهلي بهذا الاسم:", "o": ["الجفاء عن العلم", "نفي العقل", "كثرة الشعر"], "a": "الجفاء عن العلم", "c": 0}, {"q": "من شعراء العصر الجاهلي:", "o": ["المتنبي", "زهير بن أبي سلمى", "حسان بن ثابت"], "a": "زهير بن أبي سلمى", "c": 1}, {"q": "ما المعلقات؟", "o": null, "a": "قصائد مطوّلة من أشهر الشعر الجاهلي", "c": null}, {"q": "من خصائص الشعر الجاهلي:", "o": ["وحدة القصيدة", "وحدة البيت واستقلاله بالمعنى", "الشعر الحر"], "a": "وحدة البيت واستقلاله بالمعنى", "c": 1}, {"q": "صح أم خطأ: الصورة في الشعر الجاهلي حسية.", "o": null, "a": "صح", "c": null}, {"q": "اشتهر زهير بن أبي سلمى في معلقته بـ:", "o": ["الحكمة", "الغزل", "الهجاء"], "a": "الحكمة", "c": 0}, {"q": "أشهر أغراض الشعر الجاهلي:", "o": ["الفخر والمدح والرثاء", "الشعر الحر", "المقال"], "a": "الفخر والمدح والرثاء", "c": 0}, {"q": "نص «قيم الحياة الزوجية» ينتمي إلى:", "o": ["الشعر الجاهلي", "النثر الجاهلي", "النثر الأموي"], "a": "النثر الجاهلي", "c": 1}, {"q": "الزوجة في النص شريكة لا:", "o": ["جارية", "صديقة", "معلمة"], "a": "جارية", "c": 0}, {"q": "من أسباب الشقاق في النص:", "o": ["الحوار المثمر", "عدم المشاركة الوجدانية", "الثقة المتبادلة"], "a": "عدم المشاركة الوجدانية", "c": 1}, {"q": "رسالة الزوجة السامية في النص:", "o": ["بناء الأجيال وصناعة الرجال", "جمع المال", "السفر"], "a": "بناء الأجيال وصناعة الرجال", "c": 0}, {"q": "أسلوب نص قيم الحياة الزوجية:", "o": ["وصايا وإرشاد", "سرد قصصي", "حوار مسرحي"], "a": "وصايا وإرشاد", "c": 0}, {"q": "التشبيه هو:", "o": ["عقد مماثلة بين شيئين يشتركان في صفة", "نفي المعنى", "تكرار اللفظ"], "a": "عقد مماثلة بين شيئين يشتركان في صفة", "c": 0}, {"q": "من أدوات التشبيه:", "o": ["الكاف وكأن ومثل", "إنّ وأنّ", "هل وأ"], "a": "الكاف وكأن ومثل", "c": 0}, {"q": "أركان التشبيه:", "o": ["ثلاثة", "أربعة", "خمسة"], "a": "أربعة", "c": 1}, {"q": "«العلمُ كالنور» — المشبه به هو:", "o": ["العلم", "النور", "الكاف"], "a": "النور", "c": 1}, {"q": "التشبيه الذي حُذفت أداته يُسمى:", "o": ["مرسل", "مؤكد", "مفصل"], "a": "مؤكد", "c": 1}, {"q": "التشبيه الذي حُذف وجه شبهه يُسمى:", "o": ["مجمل", "مفصل", "مؤكد"], "a": "مجمل", "c": 0}, {"q": "الاستعارة في الأصل تشبيه:", "o": ["ذُكر طرفاه", "حُذف أحد طرفيه", "حُذف وجه الشبه فقط"], "a": "حُذف أحد طرفيه", "c": 1}, {"q": "أشهر فنون النثر الجاهلي:", "o": ["الخطابة", "المقال", "الرواية"], "a": "الخطابة", "c": 0}, {"q": "السجع هو:", "o": ["توافق أواخر الجمل", "اتفاق أول الكلمات", "تكرار الكلمة"], "a": "توافق أواخر الجمل", "c": 0}, {"q": "من فنون النثر الجاهلي:", "o": ["الأمثال والحكم والوصايا", "المعلقات", "المقامات"], "a": "الأمثال والحكم والوصايا", "c": 0}, {"q": "من خصائص النثر الجاهلي:", "o": ["الطول والإسهاب", "الإيجاز وقوة العبارة", "الغموض"], "a": "الإيجاز وقوة العبارة", "c": 1}]}]};
+const KEY = 'moza-review-' + DATA.slug;
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
+const $ = s => document.querySelector(s);
+document.title = 'MOZA · ' + DATA.subj;
+$('#subj').textContent = DATA.subj + ' · ' + DATA.grade + ' · ' + DATA.term;
+
+const letters = ['أ','ب','ج','د','هـ'];
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ansHtml = s => esc(s).replace(/&lt;span class="(m|lat)"( dir="ltr")?&gt;/g,'<span class="$1" dir="ltr">').replace(/&lt;\/span&gt;/g,'</span>');
+
+// build nav + lessons
+const nav = $('#nav'), wrap = $('#lessons');
+let totalQ = 0, doneQ = 0;
+DATA.lessons.forEach((L, li) => {
+  const a = document.createElement('a');
+  a.href = '#l' + li; a.innerHTML = ansHtml(L.n); a.id = 'n' + li;
+  nav.appendChild(a);
+
+  const card = document.createElement('section');
+  card.className = 'card'; card.id = 'l' + li;
+  let h = '<div class="wm">MOZA</div>';
+  if (L.u) h += '<div class="unit">' + esc(L.u) + '</div>';
+  h += '<h2>' + ansHtml(L.n) + ' · ' + esc(L.t) + (L.p ? ' <span class="pg">(كتاب الوزارة ص ' + esc(L.p) + ')</span>' : '') + '</h2>';
+  h += '<ul class="pts">' + L.pts.map(p => '<li>' + p + '</li>').join('') + '</ul>';
+  if (L.note) h += '<div class="note">' + L.note + '</div>';
+  h += '<div class="qhead">أسئلة الدرس</div>';
+
+  L.qs.forEach((q, qi) => {
+    const id = li + '_' + qi;
+    totalQ++;
+    h += '<div class="q" data-id="' + id + '"><div class="qt"><b>' + (qi+1) + '.</b><span class="qtxt">' + q.q + '</span></div>';
+    if (q.o && q.c !== null) {
+      h += '<div class="opts">';
+      q.o.forEach((o, oi) => {
+        h += '<button class="opt" data-oi="' + oi + '"><span class="k">' + letters[oi] + '</span><span>' + o + '</span></button>';
+      });
+      h += '</div><div class="fb"></div>';
+    } else {
+      h += '<button class="reveal">اعرض الإجابة</button><div class="ansbox">' + ansHtml(q.a) + '</div>';
+    }
+    h += '</div>';
+  });
+  card.innerHTML = h;
+  wrap.appendChild(card);
+});
+
+const totalMCQ = DATA.lessons.reduce((s, L) => s + L.qs.filter(q => q.o && q.c !== null && q.c !== undefined).length, 0);
+function refresh(){
+  doneQ = Object.keys(state).filter(k => state[k]).length;
+  const correctQ = Object.values(state).filter(v => v === 'ok').length;
+  $('#score').textContent = correctQ + ' / ' + totalMCQ;
+  $('#prog').style.width = (totalMCQ ? Math.round(correctQ/totalMCQ*100) : 0) + '%';
+  DATA.lessons.forEach((L, li) => {
+    const all = L.qs.every((q, qi) => state[li + '_' + qi]);
+    $('#n' + li).classList.toggle('done', all);
+  });
+}
+refresh();
+
+wrap.addEventListener('click', e => {
+  const btn = e.target.closest('.opt');
+  if (btn) {
+    const box = btn.closest('.q'), id = box.dataset.id;
+    if (state[id]) return;
+    const li = +id.split('_')[0], qi = +id.split('_')[1];
+    const q = DATA.lessons[li].qs[qi];
+    const picked = +btn.dataset.oi;
+    const right = q.c;
+    box.querySelectorAll('.opt').forEach((b, i) => {
+      b.disabled = true;
+      if (i === right) b.classList.add('ok');
+      if (i === picked && picked !== right) b.classList.add('no');
+    });
+    const fb = box.querySelector('.fb');
+    fb.className = 'fb show ' + (picked === right ? 'ok' : 'no');
+    fb.innerHTML = (picked === right ? 'صح ✔' : 'غلط ✘ — الإجابة الصح: ' + letters[right]) +
+                   '<span class="ans">' + ansHtml(q.a) + '</span>';
+    state[id] = (picked === right) ? 'ok' : 'no';
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(err) {}
+    refresh();
+    return;
+  }
+  const rv = e.target.closest('.reveal');
+  if (rv) {
+    const box = rv.closest('.q'), id = box.dataset.id;
+    box.querySelector('.ansbox').classList.add('show');
+    rv.style.display = 'none';
+    state[id] = 'seen';
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(err) {}
+    refresh();
+  }
+});
+</script>
+</body>
+</html>
