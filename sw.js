@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v61';
+const VERSION = 'sp-v62';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -12,6 +12,13 @@ const SHELL = [
   './apple-touch-icon.png',
   './manifest.webmanifest',
   './videos.json',
+  './summaries/ar-6.pdf',
+  './summaries/ar-7.pdf',
+  './summaries/ar-8.pdf',
+  './summaries/de-1.pdf',
+  './summaries/de-2.pdf',
+  './summaries/de-3.pdf',
+  './summaries/sci-6.pdf',
   './reviews/german.html',
   './reviews/programming.html',
   './reviews/religion.html',
