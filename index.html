@@ -2285,7 +2285,11 @@ function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
   if(!list.length) return '<div class="ltopic">خلصت دروس المادة دي كلها 👌</div>';
   const range = list.length>1 ? ('من درس '+list[0].n+' لدرس '+list[list.length-1].n+' · '+list.length+' دروس') : ('درس '+list[0].n);
-  const toneBtn = '<button type="button" onclick="playTone('+blockTone(it.id)+')" style="font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-inline-start:6px">🔔 جرّب الصوت</button>';
+  let toneBtn = '';
+  try{
+    const tn = blockTone(it.id);
+    toneBtn = '<button type="button" onclick="playTone('+tn+')" style="font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-inline-start:6px">🔔 جرّب الصوت</button>';
+  }catch(e){ toneBtn = ''; }
   return '<div class="ltopic">'+range+' · فاضل '+subjLeft(it.subj)+' من '+(LESSONS[it.subj]||[]).length+toneBtn+'</div>'+
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
@@ -2302,6 +2306,31 @@ function subjDone(s){ let d=0; (LESSONS[s]||[]).forEach((t,i)=>{ if(isL(s,i+1)) 
 function subjLeft(s){ const tot=(LESSONS[s]||[]).length; return tot - subjDone(s); }
 
 function curMin(){ const d=new Date(); return d.getHours()*60 + d.getMinutes(); }
+/* نغمة البلوك: رقم ثابت ١..١٠ حسب ترتيب البلوك في اليوم (نفس ترتيب التطبيق) */
+function lateChip(x){
+  if(!x || !x.late) return '';
+  let lbl = '';
+  try{
+    const p = String(x.lateFrom||'').split('-').map(Number);
+    if(p.length === 3) lbl = ' ' + p[2] + ' ' + AR_M[p[1]-1];
+  }catch(e){}
+  return '<span class="latechip" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #7a5a22;background:rgba(240,180,90,.12);color:#f0b45a;font-size:11px;margin-inline-start:6px">⏰ متأخر من يوم'+lbl+'</span>';
+}
+function blockTone(id){
+  try{
+    for(let di=0; di<WEEK.length; di++){
+      const items = itemsOf(di); let k = 0;
+      for(let j=0; j<items.length; j++){
+        const it = items[j];
+        if(it.k === 's' && !it.exam){
+          if(it.id === id) return (k % 10) + 1;
+          k++;
+        }
+      }
+    }
+  }catch(e){}
+  return 1;
+}
 const LPLAN = {};
 function buildLessonPlan(){
   Object.keys(LPLAN).forEach(k=>delete LPLAN[k]);
@@ -2614,6 +2643,22 @@ function renderStats(){
   ['stMins','oMins'].forEach(id=>{ const n=document.getElementById(id); if(n) n.textContent = S.cycles.focus; });
   ['stBreaks','oBreaks'].forEach(id=>{ const n=document.getElementById(id); if(n) n.textContent = S.cycles.brk; });
 }
+
+/* حماية: أي خطأ يبان على الشاشة بدل صفحة فاضية */
+function showFatal(msg){
+  try{
+    let b = document.getElementById('fatalBar');
+    if(!b){
+      b = document.createElement('div');
+      b.id = 'fatalBar';
+      b.style.cssText = 'position:sticky;top:0;z-index:9999;background:#3a1010;color:#ffd9d9;border-bottom:1px solid #7a2626;padding:10px 14px;font:14px system-ui;direction:rtl;text-align:right';
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+    b.textContent = 'حصل خطأ في الصفحة: ' + msg + ' — دوس تحديث، ولو فضل ابعتلي الرسالة دي.';
+  }catch(e){}
+}
+window.addEventListener('error', function(e){ showFatal((e && e.message) || 'خطأ غير معروف'); });
+window.addEventListener('unhandledrejection', function(e){ showFatal((e && e.reason && e.reason.message) || 'وعد فشل'); });
 
 /* ---------- التايمر ---------- */
 const LENS = [15,25,45,50,60,90];
