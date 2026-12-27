@@ -2050,7 +2050,7 @@ const P2_LOGIC = 'https://logic-exam.moza-moza11222.workers.dev/';
 const P2_EXAM = 'https://moza-exams.moza-moza11222.workers.dev/';
 const PHASE2 = {
   '2027-01-05': [
-    {subj:'عربي', what:'مراجعة نهائية — عربي (كل دروس الترم)', from:'07:00', to:'09:00', link:'./reviews/arabic.html', link2:'./reviews/story.html'},
+    {subj:'عربي', what:'مراجعة نهائية — عربي (كل دروس الترم)', from:'07:00', to:'09:00', link:'./reviews/arabic.html', link2:'./reviews/story.html', link3:'./reviews/arabic-exam.html'},
     {subj:'عربي', what:'أسئلة تفاعلية — عربي', from:'09:15', to:'10:45', link:'https://moza-exams.moza-moza11222.workers.dev/exam/sec1-ar'},
     {subj:'عربي', what:'مراجعة نهائية — نحو والصرف', from:'11:00', to:'12:30', link:'./reviews/nahw.html'}
   ],
@@ -2064,7 +2064,7 @@ const PHASE2 = {
     {subj:'فلسفة', what:'مراجعة نهائية — منطق', from:'11:00', to:'12:30', link:P2_LOGIC}
   ],
   '2027-01-08': [
-    {subj:'عربي', what:'مراجعة أخيرة — عربي (قبل الامتحان بيوم)', from:'07:00', to:'09:00', link:'./reviews/arabic.html', link2:'./reviews/story.html'},
+    {subj:'عربي', what:'مراجعة أخيرة — عربي (قبل الامتحان بيوم)', from:'07:00', to:'09:00', link:'./reviews/arabic.html', link2:'./reviews/story.html', link3:'./reviews/arabic-exam.html'},
     {subj:'رياضيات', what:'مراجعة نهائية — رياضيات', from:'09:15', to:'11:15', link:'./reviews/maths.html'},
     {subj:'رياضيات', what:'أسئلة تفاعلية — رياضيات', from:'11:30', to:'13:00', link:'https://moza-exams.moza-moza11222.workers.dev/exam/sec1-math'}
   ],
@@ -2116,7 +2116,7 @@ function phase2Of(date){
   const rows = PHASE2[date]; if(!rows) return null;
   return rows.map(function(r, i){
     return {k:'s', exam:true, p2:true, subj:r.subj, from:r.from, to:r.to,
-            what:r.what, link:(r.link||null), link2:(r.link2||null), examOnly:!!r.examOnly, id:date+'-p2-'+i};
+            what:r.what, link:(r.link||null), link2:(r.link2||null), link3:(r.link3||null), examOnly:!!r.examOnly, id:date+'-p2-'+i};
   });
 }
 
@@ -2508,6 +2508,7 @@ function itemNode(it){
       '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة</div>'+
       (it.exam && it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
+        + (it.link3 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link3+'" target="_blank" rel="noopener">الامتحان ↗</a>' : '')
         : (it.exam && it.p2 && !it.examOnly ? '<span class="ltag" style="display:inline-block;margin-top:6px;border-style:dashed;color:var(--muted,#8b9bb4)">قيد التجهيز</span>' : ''))+
     '</div>'+
     (it.k==='s'
