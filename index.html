@@ -2059,7 +2059,7 @@ const PHASE2 = {
     {subj:'تاريخ', what:'أسئلة تفاعلية — تاريخ', from:'09:15', to:'10:45', link:'https://moza-exams.moza-moza11222.workers.dev/exam/sec1-hist'}
   ],
   '2027-01-07': [
-    {subj:'فلسفة', what:'مراجعة نهائية — فلسفة', from:'07:00', to:'09:00', link:null},
+    {subj:'فلسفة', what:'مراجعة نهائية — فلسفة', from:'07:00', to:'09:00', link:'./reviews/philosophy.html'},
     {subj:'فلسفة', what:'أسئلة تفاعلية — فلسفة', from:'09:15', to:'10:45', link:'https://moza-exams.moza-moza11222.workers.dev/exam/sec1-phil'},
     {subj:'فلسفة', what:'مراجعة نهائية — منطق', from:'11:00', to:'12:30', link:P2_LOGIC}
   ],
@@ -2109,14 +2109,14 @@ function phase1Extra(date){
   const rows = PHASE1B[date]; if(!rows) return null;
   return rows.map(function(r, i){
     return {k:'s', exam:true, p2:true, subj:r.subj, from:r.from, to:r.to,
-            what:r.what, link:(r.link||null), id:date+'-p1b-'+i};
+            what:r.what, link:(r.link||null), examOnly:!!r.examOnly, id:date+'-p1b-'+i};
   });
 }
 function phase2Of(date){
   const rows = PHASE2[date]; if(!rows) return null;
   return rows.map(function(r, i){
     return {k:'s', exam:true, p2:true, subj:r.subj, from:r.from, to:r.to,
-            what:r.what, link:(r.link||null), id:date+'-p2-'+i};
+            what:r.what, link:(r.link||null), examOnly:!!r.examOnly, id:date+'-p2-'+i};
   });
 }
 
@@ -2499,7 +2499,7 @@ function itemNode(it){
   const on = it.k==='s' && !!S.done[it.id];
   const w = el('div','light'+(on?' done':''));
   w.style.setProperty('--c', meta.c);
-  const tag = it.k==='l' ? 'درس' : it.part;
+  const tag = it.k==='l' ? 'درس' : (it.part || (it.examOnly ? 'امتحان' : 'مراجعة'));
   w.innerHTML =
     '<span class="licon">'+ic(meta.i)+'</span>'+
     '<div class="lbody">'+
