@@ -2336,9 +2336,11 @@ function buildLessonPlan(){
   Object.keys(LPLAN).forEach(k=>delete LPLAN[k]);
   const ptr = {};
   Object.keys(LESSONS).forEach(s=>{ ptr[s]=1; });
-  const pend = {};
   const ti = todayIdx();
   const cm = curMin();
+  const carry = [];            /* {subj,n,t,missedOn} — بتتراكم ومش بتحل مكان حد */
+  const dayRows = [];
+  /* 1) خطة كل يوم زي ما هي بالحرف — من غير أي تعديل */
   WEEK.forEach((day,di)=>{
     const rows = [];
     itemsOf(di).forEach(it=>{
@@ -2346,11 +2348,6 @@ function buildLessonPlan(){
       const s = it.subj; if(!LESSONS[s]) return;
       const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);
       const picked = [];
-      const q = pend[s] || (pend[s] = []);
-      while(picked.length < cap && q.length){
-        const c = q.shift();
-        picked.push({t:c.t, n:c.n, late:true, lateFrom:c.missedOn});
-      }
       let guard = 0;
       while(picked.length < cap && guard < 500){
         guard++;
@@ -2365,19 +2362,47 @@ function buildLessonPlan(){
       LPLAN[it.id] = picked;
       rows.push({it, picked});
     });
-    if(di <= ti){
-      rows.forEach(r=>{
-        const ended = (di < ti) || (mins(r.it.to) <= cm);
-        if(!ended) return;
-        r.picked.forEach(x=>{
-          if(isL(r.it.subj, x.n)) return;
-          (pend[r.it.subj] || (pend[r.it.subj] = [])).push({n:x.n, t:x.t, missedOn: x.lateFrom || day.date});
-        });
-      });
-    }
+    dayRows.push(rows);
   });
+  /* 2) المتأخر بيتضاف فوق خطة اليوم اللي بعده — مش بدل منها */
+  for(let di=0; di<=ti; di++){
+    dayRows[di].forEach(r=>{
+      const ended = (di < ti) || (mins(r.it.to) <= cm);
+      if(!ended) return;
+      r.picked.forEach(x=>{
+        if(isL(r.it.subj, x.n)) return;
+        carry.push({subj:r.it.subj, n:x.n, t:x.t, missedOn: x.lateFrom || WEEK[di].date, minDi: (di < ti ? ti : ti + 1)});
+      });
+    });
+  }
+  /* توزيع المتأخر: يتضاف في آخر بلوك نفس المادة من اليوم الحالي ورايح، ويكمل ترحيل لو اليوم خلص */
+  const left = carry.slice();
+  for(let di=ti; di<WEEK.length && left.length; di++){
+    const rows = dayRows[di];
+    for(let k=0; k<left.length; k++){
+      const c = left[k];
+      if(di < (c.minDi || 0)) continue;
+      const row = rows.find(r=>r.it.subj === c.subj);
+      if(!row) continue;
+      const list = LPLAN[row.it.id] || (LPLAN[row.it.id] = []);
+      const lastTo = list.length ? list[list.length-1].to : mins(row.it.to);
+      const dur = 30;
+      const item = {t: c.t, n: c.n, late:true, lateFrom: c.missedOn, from: lastTo, to: lastTo + dur, carried:true};
+      list.push(item);
+      left.splice(k,1); k--;
+    }
+  }
 }
-
+function carriedCount(di){
+  try{
+    let c = 0;
+    itemsOf(di).forEach(it=>{
+      if(it.k!=='s' || it.exam) return;
+      (LPLAN[it.id]||[]).forEach(x=>{ if(x.late) c++; });
+    });
+    return c;
+  }catch(e){ return 0; }
+}
 /* ---------- عناصر اليوم ---------- */
 function itemNode(it){
   if(it.k==='b'){
