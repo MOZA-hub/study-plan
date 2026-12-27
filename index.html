@@ -3524,38 +3524,72 @@ function alarmNotify(title, body){
   }catch(e){}
 }
 function ringAlarm(label){
-  alarmBeep(10);
+  try{ const k = blockTone((firstStudyOf(todayIdx())||{}).id || ''); playTone(k); }catch(e){ alarmBeep(10); }
+  setTimeout(()=>{ try{ alarmBeep(6); }catch(e){} }, 2500);
   alarmNotify('وقت المذاكرة ⏰', label || 'ابدأ أول درس');
   alarmNote('رنّ المنبه: ' + (label || 'أول درس'));
   try{ if(window.AndroidApp && AndroidApp.toast) AndroidApp.toast('وقت المذاكرة — ' + (label || '')); }catch(e){}
 }
-function armAlarm(){
-  if(ALARM_TIMER){ clearTimeout(ALARM_TIMER); ALARM_TIMER = null; }
-  if(!S.alarm) return;
+function alarmTarget(){
   const now = Date.now();
-  let when = 0, label = '';
   const it = firstStudyOf(todayIdx());
   if(it){
     const d = dateOfWeekDay(todayIdx());
     const p = String(it.from).split(':').map(Number);
     const tt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), p[0], p[1]||0, 0, 0).getTime();
-    if(tt > now + 2000){ when = tt; label = it.subj + ' — ' + minLabel(mins(it.from)); }
+    if(tt > now - 60000) return {at: tt, label: it.subj + ' — ' + minLabel(mins(it.from)), subj: it.subj, n: it.n || 0, di: todayIdx()};
   }
-  if(!when){
-    const di = (todayIdx() + 1) % WEEK.length;
-    const it2 = firstStudyOf(di);
-    if(it2){
-      const d = dateOfWeekDay(di);
-      const p = String(it2.from).split(':').map(Number);
-      when = new Date(d.getFullYear(), d.getMonth(), d.getDate(), p[0], p[1]||0, 0, 0).getTime();
-      label = it2.subj + ' — ' + minLabel(mins(it2.from)) + ' (بكرة)';
-    }
+  const di = (todayIdx() + 1) % WEEK.length;
+  const it2 = firstStudyOf(di);
+  if(it2){
+    const d = dateOfWeekDay(di);
+    const p = String(it2.from).split(':').map(Number);
+    return {at: new Date(d.getFullYear(), d.getMonth(), d.getDate(), p[0], p[1]||0, 0, 0).getTime(),
+            label: it2.subj + ' — ' + minLabel(mins(it2.from)) + ' (بكرة)', subj: it2.subj, n: it2.n || 0, di: di};
   }
-  if(!when){ alarmNote('مفيش دروس قدام عشان المنبه يضرب.'); return; }
-  const delay = Math.max(1000, when - now);
-  ALARM_FIRED_FOR = when;
-  ALARM_TIMER = setTimeout(()=>{ ALARM_TIMER = null; ringAlarm(label); armAlarm(); }, Math.min(delay, 2000000000));
-  alarmNote('المنبه متظبط على ' + label + '.');
+  return null;
+}
+/* المنبه بيتحسب بمقارنة الوقت الحقيقي كل تِك — مش بعدّاد بيتأثر بتقييد المتصفح في الخلفية */
+function armAlarm(){
+  if(!S.alarm){ return; }
+  const tgt = alarmTarget();
+  if(!tgt){ alarmNote('مفيش دروس قدام عشان المنبه يضرب.'); return; }
+  if(!S.alarmAt || S.alarmAt !== tgt.at){ S.alarmAt = tgt.at; S.alarmLabel = tgt.label; save(); }
+  alarmNote('المنبه متظبط على ' + tgt.label + '.');
+  alarmWake(true);
+}
+let WAKE = null;
+async function alarmWake(on){
+  try{
+    if(on){
+      if('wakeLock' in navigator && !WAKE && document.visibilityState === 'visible'){
+        WAKE = await navigator.wakeLock.request('screen');
+        WAKE.addEventListener('release', ()=>{ WAKE = null; });
+      }
+    } else if(WAKE){ try{ await WAKE.release(); }catch(e){} WAKE = null; }
+  }catch(e){ /* مش مسموح — بنكمل عادي */ }
+}
+function alarmTick(){
+  if(!S.alarm) return;
+  const now = Date.now();
+  if(S.alarmAt && now >= S.alarmAt && now - S.alarmAt < 5*60*1000 && S.alarmFiredFor !== S.alarmAt){
+    S.alarmFiredFor = S.alarmAt; save();
+    ringAlarm(S.alarmLabel || 'أول درس');
+    armAlarm();
+    return;
+  }
+  /* فات وقت المنبه والتاب كان مقفول أو نايم */
+  if(S.alarmAt && now > S.alarmAt + 5*60*1000 && S.alarmFiredFor !== S.alarmAt && now - S.alarmAt < 12*60*60*1000){
+    S.alarmFiredFor = S.alarmAt; save();
+    showMissed(S.alarmLabel || 'أول درس', S.alarmAt);
+    armAlarm();
+  }
+}
+function showMissed(label, at){
+  const when = minLabel(new Date(at).getHours()*60 + new Date(at).getMinutes());
+  toast('فاتك تنبيه: ' + label + ' — كان ' + when, 20000);
+  alarmNote('فاتك تنبيه ' + label + ' الساعة ' + when + '.');
+  try{ alarmNotify('فاتك تنبيه ⏰', label + ' — كان ' + when); }catch(e){}
 }
 function enableAlarm(){
   if(!('Notification' in window)){
@@ -3583,8 +3617,12 @@ function bindAlarm(){
     if(ALARM_TIMER){ clearTimeout(ALARM_TIMER); ALARM_TIMER = null; }
     alarmNote('المنبه مقفول.'); renderAlarmCard();
   });
-  renderAlarmCard(); armAlarm();
-  setInterval(()=>{ renderAlarmCard(); if(S.alarm && !ALARM_TIMER) armAlarm(); }, 60000);
+  renderAlarmCard(); armAlarm(); alarmTick();
+  setInterval(()=>{ alarmTick(); }, 5000);
+  setInterval(()=>{ renderAlarmCard(); if(S.alarm) armAlarm(); }, 60000);
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible'){ alarmWake(true); alarmTick(); armAlarm(); }
+  });
 }
 try{ bindAlarm(); }catch(e){ console.error('alarm', e); }
 
