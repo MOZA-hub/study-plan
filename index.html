@@ -2091,6 +2091,26 @@ const PHASE2 = {
     {subj:'علوم', what:'امتحان العلوم المتكاملة ٨–١٠', from:'08:00', to:'10:00', link:null, examOnly:true}
   ]
 };
+/* مراجعات المرحلة ١ — بتتضاف فوق دروس اليوم زي ما هي */
+const PHASE1B = {
+  '2027-01-01': [
+    {subj:'برمجة', what:'مراجعة نهائية — البرمجة والذكاء الاصطناعي (امتحانه ٣ يناير)', from:'13:15', to:'14:45', link:null},
+    {subj:'برمجة', what:'أسئلة تفاعلية — البرمجة والذكاء الاصطناعي', from:'15:00', to:'16:30', link:P2_EXAM}
+  ],
+  '2027-01-02': [
+    {subj:'ألماني', what:'مراجعة نهائية — اللغة الأجنبية الثانية (امتحانها ٣ يناير)', from:'10:15', to:'11:45', link:null},
+    {subj:'ألماني', what:'أسئلة تفاعلية — اللغة الأجنبية الثانية', from:'12:00', to:'13:30', link:P2_EXAM},
+    {subj:'دين', what:'مراجعة نهائية — التربية الدينية (امتحانها ٤ يناير)', from:'14:00', to:'15:30', link:null},
+    {subj:'دين', what:'أسئلة تفاعلية — التربية الدينية', from:'15:45', to:'17:00', link:P2_EXAM}
+  ]
+};
+function phase1Extra(date){
+  const rows = PHASE1B[date]; if(!rows) return null;
+  return rows.map(function(r, i){
+    return {k:'s', exam:true, p2:true, subj:r.subj, from:r.from, to:r.to,
+            what:r.what, link:(r.link||null), id:date+'-p1b-'+i};
+  });
+}
 function phase2Of(date){
   const rows = PHASE2[date]; if(!rows) return null;
   return rows.map(function(r, i){
@@ -2174,6 +2194,10 @@ function itemsOf(di){
   const sig = startOf();
   if(SHIFT_SIG !== sig){ SHIFTED = {}; SHIFT_SIG = sig; }
   if(!SHIFTED[i]) SHIFTED[i] = shiftDay(WEEK[i].items);
+  try{
+    const ex = (typeof phase1Extra === 'function') ? phase1Extra(WEEK[i].date) : null;
+    if(ex && ex.length && !SHIFTED[i].some(x=>x.p2)) return SHIFTED[i].concat(ex);
+  }catch(e){}
   return SHIFTED[i];
 }
 function renderStart(){
