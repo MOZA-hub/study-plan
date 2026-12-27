@@ -2404,7 +2404,7 @@ function videoChip(subj, n){
 function summaryChip(subj, n){
   const u = (SUMMARIES[subj] || {})[n];
   if(!u) return '';
-  return '<a class="vchip sum" href="'+u+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.5);background:rgba(24,195,125,.12);color:var(--brand-ink);font-size:11px;text-decoration:none;margin-inline-start:6px">ملخص ↗</a>';
+  return '<a class="vchip sum" href="'+u+'" target="_blank" rel="noopener" onclick="try{window.open(this.href,\'_blank\',\'noopener\');return false;}catch(e){}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.5);background:rgba(24,195,125,.12);color:var(--brand-ink);font-size:11px;text-decoration:none;margin-inline-start:6px">ملخص ↗</a>';
 }
 function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
