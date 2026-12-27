@@ -2204,26 +2204,76 @@ function toggle(id){
 const EPOCH = new Date(2026,11,26);
 function weekNum(){ const d=new Date(); d.setHours(0,0,0,0); return Math.max(0, Math.floor((d-EPOCH)/604800000)); }
 const LMAP = {};
+function curMin(){ const d=new Date(); return d.getHours()*60 + d.getMinutes(); }
+/* توزيع الدروس: اللي فات ومحدش علّم عليه بيترحّل لأول مساحة فاضية في نفس المادة، ويفضل يترحّل لحد ما يتعلّم */
 function buildLessonMap(){
+  Object.keys(LMAP).forEach(k=>delete LMAP[k]);
   const cur = {}, last = {};
   const wn = weekNum();
   Object.keys(LESSONS).forEach(s=>{ cur[s] = (wn*3) % LESSONS[s].length; });
+  const pend = {};
+  const ti = todayIdx();
+  const cm = curMin();
   WEEK.forEach((w,di)=>{
-    itemsOf(di).forEach(it=>{
+    const items = itemsOf(di);
+    const dayRows = [];
+    items.forEach(it=>{
       if(it.k!=='s' || it.exam) return;
       const arr = LESSONS[it.subj]; if(!arr || !it.id) return;
       const dur = itemMin(it);
       const n = dur >= 90 ? 3 : 2;
-      let start;
-      if(it.part === 'حل' && last[it.subj] != null){ start = last[it.subj]; }
-      else { start = cur[it.subj] % arr.length; cur[it.subj] = (start + n) % arr.length; last[it.subj] = start; }
+      const q = pend[it.subj] || (pend[it.subj] = []);
       const list = [];
-      for(let k=0;k<n;k++){ const idx=(start+k)%arr.length; list.push({t: arr[idx], n: idx+1}); }
+      while(list.length < n && q.length){
+        const c = q.shift();
+        list.push({t:c.t, n:c.n, late:true, lateFrom:c.missedOn});
+      }
+      if(list.length < n){
+        let start;
+        if(it.part === 'حل' && last[it.subj] != null){ start = last[it.subj]; }
+        else { start = cur[it.subj] % arr.length; cur[it.subj] = (start + n) % arr.length; last[it.subj] = start; }
+        let k = 0, guard = 0;
+        while(list.length < n && guard < arr.length*2){
+          const idx = (start + k) % arr.length; k++; guard++;
+          const nn = idx + 1;
+          if(list.some(x => x.n === nn && !x.late)) continue;
+          list.push({t: arr[idx], n: nn});
+        }
+      }
       const a0 = mins(it.from), b0 = mins(it.to), step = (b0-a0)/n;
       list.forEach((x,k)=>{ x.from = Math.round(a0 + k*step); x.to = Math.round(a0 + (k+1)*step); });
-      LMAP[it.id] = { list, range: (list.length>1 ? ('من درس '+list[0].n+' لدرس '+list[list.length-1].n+' · '+list.length+' دروس') : ('درس '+list[0].n)) };
+      LMAP[it.id] = { list, range: (list.length>1 ? ('من درس '+list[0].n + ' لدرس '+list[list.length-1].n + ' · '+list.length+' دروس') : ('درس '+list[0].n)) };
+      dayRows.push({it, list});
     });
+    if(di <= ti){
+      dayRows.forEach(row=>{
+        const ended = (di < ti) || (mins(row.it.to) <= cm);
+        if(!ended) return;
+        row.list.forEach(x=>{
+          if(isL(row.it.subj, x.n)) return;
+          (pend[row.it.subj] || (pend[row.it.subj] = [])).push({n:x.n, t:x.t, missedOn: x.lateFrom || w.date});
+        });
+      });
+    }
   });
+}
+function blockTone(id){
+  for(let di=0; di<WEEK.length; di++){
+    const items = itemsOf(di); let k = 0;
+    for(const it of items){
+      if(it.k==='s' && !it.exam){ if(it.id === id) return (k % 10) + 1; k++; }
+    }
+  }
+  return 1;
+}
+function lateChip(x){
+  if(!x || !x.late) return '';
+  let lbl = '';
+  try{
+    const p = String(x.lateFrom||'').split('-').map(Number);
+    if(p.length === 3) lbl = ' ' + p[2] + ' ' + AR_M[p[1]-1];
+  }catch(e){}
+  return '<span class="latechip" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #7a5a22;background:rgba(240,180,90,.12);color:#f0b45a;font-size:11px;margin-inline-start:6px">⏰ متأخر من يوم'+lbl+'</span>';
 }
 /* ---------- فيديوهات الشرح ---------- */
 const VIDEO_URL_DEFAULT = 'https://drive.google.com/uc?export=download&id=1Wdh3KqSAewGrJDQ7lD_Y9uSbrkM7aplz';
@@ -2306,11 +2356,12 @@ function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
   if(!list.length) return '<div class="ltopic">خلصت دروس المادة دي كلها 👌</div>';
   const range = list.length>1 ? ('من درس '+list[0].n+' لدرس '+list[list.length-1].n+' · '+list.length+' دروس') : ('درس '+list[0].n);
-  return '<div class="ltopic">'+range+' · فاضل '+subjLeft(it.subj)+' من '+(LESSONS[it.subj]||[]).length+'</div>'+
+  const toneBtn = '<button type="button" onclick="playTone('+blockTone(it.id)+')" style="font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-inline-start:6px">🔔 جرّب الصوت</button>';
+  return '<div class="ltopic">'+range+' · فاضل '+subjLeft(it.subj)+' من '+(LESSONS[it.subj]||[]).length+toneBtn+'</div>'+
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
       return '<div class="lrow"><button type="button" class="ltick'+(on?' on':'')+'" data-l="'+it.subj+':'+x.n+'" aria-pressed="'+on+'" style="width:26px;height:26px;flex:0 0 26px;border-radius:8px">'+ic('i-check')+'</button>'+
-        '<span class="lth">'+minLabel(x.from)+' – '+minLabel(x.to)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+'</span></div>';
+        '<span class="lth">'+minLabel(x.from)+' – '+minLabel(x.to)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+lateChip(x)+'</span></div>';
     }).join('')+'</div>';
 }
 
@@ -3306,6 +3357,30 @@ try{ bindPush(); }catch(e){ console.error('push', e); }
 /* تحميل manifest فيديوهات الشرح (مع كاش أوفلاين) */
 try{ setTimeout(loadVideos, 1500); }catch(e){}
 
+/* ---------- نغمات الدروس (نفس نغمات التطبيق) ---------- */
+const TONE_PAT = [[0,4,7,12],[0,2,7,12],[0,5,9,12],[0,7,12,7],[0,3,7,10],[0,2,4,7],[0,7,5,2],[0,9,12,9],[0,4,9,12],[0,5,12,7]];
+const TONE_BASE = 523.25;
+function playTone(k){
+  const ac = alarmCtx(); if(!ac){ toast('الصوت مش متاح على المتصفح ده'); return; }
+  try{ if(ac.state === 'suspended') ac.resume(); }catch(e){}
+  const pat = TONE_PAT[((k-1) % TONE_PAT.length + TONE_PAT.length) % TONE_PAT.length];
+  const t0 = ac.currentTime + 0.02;
+  for(let rep=0; rep<2; rep++){
+    pat.forEach((st, i)=>{
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.value = TONE_BASE * Math.pow(2, st/12);
+      const s = t0 + rep*1.15 + i*0.26;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.55, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.24);
+      o.connect(g); g.connect(ac.destination);
+      o.start(s); o.stop(s + 0.26);
+    });
+  }
+  toast('نغمة الدرس رقم ' + k);
+}
+
 /* ---------- منبه أول درس ---------- */
 let ALARM_TIMER = null, ALARM_AC = null, ALARM_FIRED_FOR = null;
 function firstStudyOf(di){ const items = itemsOf(di); return items.find(x=>x.k==='s' && !x.exam) || null; }
@@ -3416,11 +3491,15 @@ function pushBlocksToApp(){
     if(!window.AndroidApp || !AndroidApp.setStudyBlocks) return;
     const out = [];
     for(let di = 0; di < WEEK.length; di++){
-      const d = WEEK[di].date; const items = itemsOf(di); let seenFirst = false;
+      const d = WEEK[di].date; const items = itemsOf(di); let seenFirst = false, k = 0;
       items.forEach(it=>{
         if(it.k !== 's' || it.exam) return;
         const isFirst = !seenFirst; seenFirst = true;
-        out.push({date: d, from: it.from, to: it.to, subj: it.subj, first: isFirst});
+        const tone = (k % 10) + 1; k++;
+        const list = (LPLAN[it.id] || []).map(x => x.n + '. ' + x.t);
+        const dur = mins(it.to) - mins(it.from);
+        out.push({date: d, from: it.from, to: it.to, subj: it.subj, first: isFirst,
+                  tone: tone, big: dur >= 60, lessons: list.join(' · ')});
       });
     }
     AndroidApp.setStudyBlocks(JSON.stringify(out));
