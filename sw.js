@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v66';
+const VERSION = 'sp-v67';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -19,6 +19,7 @@ const SHELL = [
   './summaries/de-2.pdf',
   './summaries/de-3.pdf',
   './summaries/sci-6.pdf',
+  './summaries/en-3.pdf',
   './reviews/german.html',
   './reviews/programming.html',
   './reviews/religion.html',
