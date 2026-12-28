@@ -2235,7 +2235,37 @@ function ciscoBlock(di, items){
               what:'Python والأمن السيبراني — جرانت سيسكو (مفيش مواعيد ثابتة، ده وقتك المخصص)'};
   return items.concat([it]);
 }
-function itemsOf(di){ return ciscoBlock(di, itemsOfBase(di)); }
+/* ترحيل تلقائي: أي بند مش بلوك دروس وفات من غير ما يتعلّم، بيتنقل لليوم اللي بعده
+   ويفضل يترحل لحد ما يتعلّم — بنفس الـid عشان مايتحسبش مرتين */
+function isCarryable(it){
+  if(!it || it.k !== 's') return false;
+  if(it.exam || it.plain || it.link) return true;
+  return !LESSONS[it.subj];
+}
+function addCarried(di, items){
+  if(di <= 0) return items;
+  let prev;
+  try{ prev = itemsOf(di - 1); }catch(e){ return items; }
+  const prevDate = WEEK[clamp(di-1,0,WEEK.length-1)].date;
+  const seen = {}, pending = [];
+  prev.forEach(it=>{
+    if(!isCarryable(it)) return;
+    if(S.done[it.id]) return;
+    if(seen[it.id]) return;
+    seen[it.id] = 1;
+    pending.push(it);
+  });
+  if(!pending.length) return items;
+  let end = Math.max.apply(null, items.map(x=>HMIN(x.to)));
+  const copies = pending.map(it=>{
+    const dur = Math.max(15, HMIN(it.to) - HMIN(it.from));
+    const from = end + 15, to = from + dur;
+    end = to;
+    return Object.assign({}, it, {late:true, lateFrom: it.lateFrom || prevDate, carried:true, from: HHMM(from), to: HHMM(to)});
+  });
+  return items.concat(copies);
+}
+function itemsOf(di){ return ciscoBlock(di, addCarried(di, itemsOfBase(di))); }
 function renderStart(){
   const inp = document.getElementById('startTime'); if(!inp) return;
   const items = itemsOf(todayIdx());
@@ -2548,7 +2578,7 @@ function itemNode(it){
     '<div class="lbody">'+
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
       ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+sumChip(it.sum)+'</div>')+
-      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة</div>'+
+      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة'+(it.late && it.lateFrom ? ' · '+lateChip({late:true, lateFrom:it.lateFrom}) : '')+'</div>'+
       (it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
         + (it.link3 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link3+'" target="_blank" rel="noopener">الامتحان ↗</a>' : '')
@@ -2801,7 +2831,13 @@ function renderStats(){
 }
 
 /* حماية: أي خطأ يبان على الشاشة بدل صفحة فاضية */
+/* أخطاء الشبكة/السيرفس وركر مش أخطاء صفحة: أوفلاين طبيعي ومش بنعرض شريط أحمر */
+function isNetNoise(msg){
+  var s = String(msg || '');
+  return /ServiceWorker|service worker|fetching the script|Failed to fetch|NetworkError|Load failed|Network request failed|ERR_INTERNET_DISCONNECTED|ERR_NETWORK|ERR_CONNECTION|ERR_NAME_NOT_RESOLVED|offline|The Internet connection appears to be offline/i.test(s);
+}
 function showFatal(msg){
+  if(isNetNoise(msg)) return;
   try{
     let b = document.getElementById('fatalBar');
     if(!b){
@@ -2814,7 +2850,11 @@ function showFatal(msg){
   }catch(e){}
 }
 window.addEventListener('error', function(e){ showFatal((e && e.message) || 'خطأ غير معروف'); });
-window.addEventListener('unhandledrejection', function(e){ showFatal((e && e.reason && e.reason.message) || 'وعد فشل'); });
+window.addEventListener('unhandledrejection', function(e){
+  var r = e && e.reason;
+  if(isNetNoise(r && (r.message || r)) || (r && (r.name === 'NetworkError' || r.name === 'AbortError'))) return;
+  showFatal((r && r.message) || 'وعد فشل');
+});
 
 /* ---------- التايمر ---------- */
 const LENS = [15,25,45,50,60,90];
@@ -3255,7 +3295,8 @@ if('serviceWorker' in navigator){
   var bootSW = function(){
     navigator.serviceWorker.register('sw.js?b='+BUILD, {scope:'./', updateViaCache:'none'}).then(function(reg){
       var check = function(){
-        try{ reg.update(); }catch(e){}
+        /* تحديث الـSW أوفلاين بيفشل وده طبيعي — لازم نمسك الـpromise عشان ميوصلش لـunhandledrejection */
+        try{ var up = reg.update(); if(up && up.catch) up.catch(function(){}); }catch(e){}
         if(reg.waiting){ try{ reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch(e){} }
       };
       check();
