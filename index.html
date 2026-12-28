@@ -1532,6 +1532,8 @@ if(!S.acc) S.acc = {};
 /* نوصّل الأنكور بالحالة المحفوظة */
 if(S.anchor && typeof S.anchor.i === 'number'){ ANCHOR = {i: Math.min(WEEK.length-1, Math.max(0, S.anchor.i)), d: S.anchor.d || bizDateISO()}; }
 else { S.anchor = anchor(); }
+/* الأنكور ما يسبقش يوم الساعة أبدًا (حتى لو كان محفوظ غلط من نسخة قديمة أو ساعة الجهاز اتقدّمت) */
+(function(){ const ci = clockIdx(); if(ANCHOR.i > ci){ ANCHOR.i = ci; ANCHOR.d = bizDateISO(); S.anchor = ANCHOR; } })();
 if(!S.cycles || S.cycles.date !== todayISO()) S.cycles = {date:todayISO(), n:0, focus:0, brk:0};
 function save(){ try{ S.anchor = anchor(); const out = Object.assign({}, S); delete out.filter; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
 
@@ -1542,7 +1544,9 @@ function syncAnchor(){
   try{
     const iso = bizDateISO();
     const last = WEEK.length - 1;
-    if(a.i < last){
+    const ci = clockIdx();
+    if(a.i > ci){ a.i = ci; a.d = iso; changed = true; }        /* ما يسبقش يوم الساعة */
+    else if(a.i < last){
       if(dayDone(a.i)){ a.i++; a.d = iso; changed = true; }            /* خلّص اليوم كله: اللي بعده على طول */
       else if(new Date().getHours() >= 9 && iso > a.d){ a.i++; a.d = iso; changed = true; }  /* ما خلصش: يتقلب ٩ الصبح */
     }
