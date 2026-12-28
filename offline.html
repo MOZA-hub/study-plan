@@ -1368,7 +1368,7 @@ const AR_D = ['الأحد','الاثنين','الثلاثاء','الأربعاء
 const AR_M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtDate = d => AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
 const todayIdx = () => {
-  const iso = [new Date().getFullYear(), pad(new Date().getMonth()+1), pad(new Date().getDate())].join('-');
+  const iso = todayISO();   /* نفس قاعدة الـ٤ الصبح */
   const i = WEEK.findIndex(d => d.date === iso);
   if(i >= 0) return i;
   return iso < WEEK[0].date ? 0 : WEEK.length - 1;
@@ -1527,7 +1527,10 @@ function fmtHours(m){
 
 /* ---------- حالة محفوظة ---------- */
 const KEY = 'study-plan.week.v1';
-const todayISO = () => { const d=new Date(); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
+/* اليوم بيتقلب ٤ الصبح مش ١٢ بالليل: لو لسه بذاكر بعد نص الليل، يفضل على يومه اللي بدأه */
+const DAY_ROLL_HOURS = 4;
+const nowDay = () => new Date(Date.now() - DAY_ROLL_HOURS*3600*1000);
+const todayISO = () => { const d=nowDay(); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
 const defState = () => ({theme:'dark', done:{}, notes:{}, acc:{}, len:50, tsel:0, filter:'all',
   cycles:{date:todayISO(), n:0, focus:0, brk:0}});
 let S;
