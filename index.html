@@ -187,6 +187,12 @@ svg.ic{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .daymeta b{display:block; font-family:var(--f-display); font-size:13.5px; font-weight:600}
 .daymeta span{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.6;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+@media(max-width:699px){
+  .lerow .ltick{width:32px;height:32px;flex:0 0 32px}
+  .lrow .ltick{width:30px;height:30px;flex:0 0 30px}
+  .lrow, .lerow{cursor:pointer}
+}
 @media(max-width:699px){
   .daymeta span{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   .dayhead .mini{display:none}
@@ -1539,12 +1545,20 @@ function setRing(node, pct){
   node.style.strokeDasharray = C;
   node.style.strokeDashoffset = C*(1-clamp(pct,0,100)/100);
 }
-document.addEventListener('click', function(e){
-  const b = e.target.closest('.ltick[data-l]');
-  if(!b) return;
-  const key = 'L:' + b.dataset.l;
+function toggleLessonKey(k){
+  const key = 'L:' + k;
   if(S.done[key]) delete S.done[key]; else { S.done[key] = true; toast('تمام، الدرس اتسجل'); }
   save(); renderAll();
+}
+document.addEventListener('click', function(e){
+  const b = e.target.closest('.ltick[data-l]');
+  if(b){ toggleLessonKey(b.dataset.l); return; }
+  /* الضغط على اسم الدرس نفسه بيعمل نفس حاجة التِك — التِك ٢٦ بكسل صغير على الموبايل */
+  const row = e.target.closest('.lrow, .lerow');
+  if(!row) return;
+  if(e.target.closest('a') || e.target.closest('button')) return;
+  const t = row.querySelector('.ltick[data-l]');
+  if(t) toggleLessonKey(t.dataset.l);
 });
 function toggle(id){
   if(S.done[id]) delete S.done[id];
@@ -1814,7 +1828,7 @@ function itemNode(it){
     (it.k==='s'
       ? '<button type="button" class="ltick'+(on?' on':'')+'" data-k="'+it.id+'" aria-pressed="'+on+'" aria-label="علّم على '+it.subj+'">'+ic('i-check')+'</button>'
       : '');
-  const b = w.querySelector('.ltick');
+  const b = w.querySelector('.ltick[data-k]');   /* تِك البلوك نفسه، مش أول تِك درس جواه */
   if(b) b.addEventListener('click', ()=>toggle(it.id));
   return w;
 }
