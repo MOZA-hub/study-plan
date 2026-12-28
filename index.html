@@ -1809,9 +1809,10 @@ function buildLessonPlan(force){
       });
     });
   }
-  /* توزيع المتأخر: يتضاف في آخر بلوك نفس المادة من اليوم الحالي ورايح، ويكمل ترحيل لو اليوم خلص */
+  /* توزيع المتأخر: كله على اليوم المفتوح بس — الأيام الجاية تفضل خفيفة ومفيهاش ترحيل.
+     اللي يفضل ناقص لما اليوم يتقلب ٩ الصبح هو اللي يترحّل معاه لليوم اللي بعده. */
   const left = carry.slice();
-  for(let di=ti; di<WEEK.length && left.length; di++){
+  for(let di=ti; di<=ti && left.length; di++){
     const rows = dayRows[di];
     for(let k=0; k<left.length; k++){
       const c = left[k];
