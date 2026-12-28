@@ -594,6 +594,53 @@ body{padding-bottom:0}
   .heroimg img{height:196px}
 }
 </style>
+<style id="lesSkin">
+/* ===== قسم «كل الدروس» ===== */
+[hidden]{display:none !important}
+.lesbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.lesbar input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink);
+  font:inherit;font-size:13px;padding:11px 14px;border-radius:12px;outline:none}
+.lesbar input:focus{border-color:var(--brand)}
+.lesbar input::placeholder{color:var(--muted)}
+.lescard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 6px;margin-bottom:11px}
+.lesh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lesh .nm{font-size:15px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.lesh .nm .ic{width:17px;height:17px;color:var(--c,var(--brand))}
+.lesh .cnt{font-family:var(--f-num);font-size:11px;color:var(--muted);background:var(--surface-2);
+  border:1px solid var(--line);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.lesh .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);min-width:10px}
+.leslink{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 11px;
+  border-radius:99px;border:1px solid rgba(24,195,125,.45);background:rgba(24,195,125,.12);
+  color:var(--brand-ink);text-decoration:none;white-space:nowrap}
+.leslink.alt{border-color:var(--line-2);background:transparent;color:var(--ink)}
+.lerow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.lerow:first-of-type{border-top:0}
+.lerow .ltick{width:26px;height:26px;flex:0 0 26px;border-radius:8px}
+.lerow .lbody{min-width:0;flex:1}
+.lerow .ltitle{font-size:12.5px;line-height:1.6;color:var(--ink)}
+.lerow.done .ltitle{color:var(--muted)}
+.lerow .lchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.vbtn{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;
+  border:1px solid var(--line-2);background:transparent;color:var(--brand-ink);font:inherit;
+  font-size:11px;cursor:pointer;text-decoration:none;margin:0}
+.vbtn:hover{border-color:var(--brand)}
+.vbtn.off{color:var(--muted);border-style:dashed;cursor:default;opacity:.8}
+.lesempty{color:var(--muted);font-size:12.5px;text-align:center;padding:18px 10px}
+/* مشغل الفيديو جوه الخطة */
+.vidov{position:fixed;inset:0;z-index:9999;background:rgba(2,8,6,.9);display:flex;align-items:center;
+  justify-content:center;padding:10px}
+.vidbox{width:min(980px,100%);max-height:96vh;background:#0b1512;border:1px solid var(--line-2);
+  border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.vidhd{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
+.vidhd .t{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.vidhd .x{background:transparent;border:1px solid var(--line-2);color:var(--ink);border-radius:10px;
+  width:32px;height:32px;display:grid;place-items:center;font-size:15px;cursor:pointer;text-decoration:none;flex:0 0 32px}
+.vidframe{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.vidframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vidft{padding:8px 11px;font-size:11px;color:var(--muted);display:flex;gap:10px;
+  justify-content:space-between;flex-wrap:wrap}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -645,6 +692,7 @@ body{padding-bottom:0}
   <div class="in">
     <button class="navbtn on" data-go="overview"><svg class="ic"><use href="#i-home"/></svg><span>نظرة عامة</span><i class="dot"></i></button>
     <button class="navbtn" data-go="plan"><svg class="ic"><use href="#i-list"/></svg><span>الأسبوع</span><i class="dot"></i></button>
+    <button class="navbtn" data-go="lessons"><svg class="ic"><use href="#i-book"/></svg><span>كل الدروس</span><i class="dot"></i></button>
     <button class="navbtn" data-go="timer"><svg class="ic"><use href="#i-clock"/></svg><span>التايمر</span><i class="dot"></i></button>
     <button class="navbtn" data-go="progress"><svg class="ic"><use href="#i-chart"/></svg><span>التقدم</span><i class="dot"></i></button>
   </div>
@@ -784,6 +832,15 @@ body{padding-bottom:0}
     <div id="days"></div>
   </section>
 
+  <section class="view" id="v-lessons">
+    <div class="sect"><h2>كل الدروس</h2><span class="hint">كل دروس المنهج — مش المجدول بس</span><span class="pill" id="lesHint">0 / 0</span><span class="ln"></span></div>
+    <div class="lesbar">
+      <input id="lesSearch" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على درس بالاسم أو برقمه…" aria-label="بحث في الدروس">
+    </div>
+    <div class="filters" id="lesFilters"></div>
+    <div id="lesList"></div>
+  </section>
+
   <section class="view" id="v-timer">
     <div class="sect"><h2>التايمر</h2><span class="hint">البريك بيتحسب لوحده من وقت المذاكرة</span><span class="ln"></span></div>
     <section class="card" id="stCard" style="margin-bottom:14px">
@@ -898,6 +955,18 @@ body{padding-bottom:0}
       <button class="btn primary" id="fToggle">إيقاف مؤقت</button>
       <button class="btn" id="fSkip">تخطي</button>
     </div>
+  </div>
+</div>
+
+<div class="vidov" id="vidOv" hidden>
+  <div class="vidbox" role="dialog" aria-modal="true" aria-label="مشغل فيديو الدرس">
+    <div class="vidhd">
+      <span class="t" id="vidTitle">فيديو الدرس</span>
+      <a class="x" id="vidOpen" href="#" target="_blank" rel="noopener" title="افتح في تاب جديد">&#8599;</a>
+      <button type="button" class="x" id="vidClose" title="قفل">&#10005;</button>
+    </div>
+    <div class="vidframe"><iframe id="vidFrame" src="about:blank" title="فيديو الدرس" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+    <div class="vidft"><span>الفيديو بيشتغل جوه الخطة — محتاج نت.</span><span>الملخصات بتفتح أوفلاين بعد أول فتح.</span></div>
   </div>
 </div>
 
@@ -1204,7 +1273,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-27-ألماني-0",
+    "id": "2026-12-27-ألماني-0-b",
     "subj": "ألماني",
     "part": "امتحان شامل",
     "from": "14:45",
@@ -1229,7 +1298,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-27-عربي-0",
+    "id": "2026-12-27-عربي-0-b",
     "subj": "عربي",
     "part": "امتحان شامل",
     "from": "17:30",
@@ -1315,7 +1384,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-28-إنجليزي-0",
+    "id": "2026-12-28-إنجليزي-0-b",
     "subj": "إنجليزي",
     "part": "امتحان شامل",
     "from": "20:45",
@@ -1377,7 +1446,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-29-ألماني-0",
+    "id": "2026-12-29-ألماني-0-b",
     "subj": "ألماني",
     "part": "امتحان شامل",
     "from": "22:00",
@@ -1432,7 +1501,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-30-علوم-0",
+    "id": "2026-12-30-علوم-0-b",
     "subj": "علوم",
     "part": "امتحان شامل",
     "from": "22:00",
@@ -1474,7 +1543,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-31-عربي-0",
+    "id": "2026-12-31-عربي-0-b",
     "subj": "عربي",
     "part": "امتحان شامل",
     "from": "10:45",
@@ -1514,7 +1583,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2026-12-31-إنجليزي-0",
+    "id": "2026-12-31-إنجليزي-0-b",
     "subj": "إنجليزي",
     "part": "امتحان شامل",
     "from": "16:15",
@@ -1578,7 +1647,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-01-فلسفة-0",
+    "id": "2027-01-01-فلسفة-0-b",
     "subj": "فلسفة",
     "part": "امتحان شامل",
     "from": "23:00",
@@ -1665,7 +1734,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-02-برمجة-0",
+    "id": "2027-01-02-برمجة-0-b",
     "subj": "برمجة",
     "part": "امتحان شامل",
     "from": "20:45",
@@ -1728,7 +1797,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-05-عربي-0",
+    "id": "2027-01-05-عربي-0-b",
     "subj": "عربي",
     "part": "امتحان شامل",
     "from": "11:15",
@@ -1768,7 +1837,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-05-إنجليزي-0",
+    "id": "2027-01-05-إنجليزي-0-b",
     "subj": "إنجليزي",
     "part": "امتحان شامل",
     "from": "16:45",
@@ -1801,7 +1870,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-06-عربي-0",
+    "id": "2027-01-06-عربي-0-b",
     "subj": "عربي",
     "part": "امتحان شامل",
     "from": "11:15",
@@ -1826,7 +1895,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-06-تاريخ-0",
+    "id": "2027-01-06-تاريخ-0-b",
     "subj": "تاريخ",
     "part": "امتحان شامل",
     "from": "14:00",
@@ -1859,7 +1928,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-07-رياضيات-0",
+    "id": "2027-01-07-رياضيات-0-b",
     "subj": "رياضيات",
     "part": "امتحان شامل",
     "from": "11:15",
@@ -1899,7 +1968,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-07-فلسفة-0",
+    "id": "2027-01-07-فلسفة-0-b",
     "subj": "فلسفة",
     "part": "امتحان شامل",
     "from": "16:30",
@@ -1932,7 +2001,7 @@ const WEEK = [
    },
    {
     "k": "s",
-    "id": "2027-01-08-إنجليزي-0",
+    "id": "2027-01-08-إنجليزي-0-b",
     "subj": "إنجليزي",
     "part": "امتحان شامل",
     "from": "11:15",
@@ -2239,29 +2308,36 @@ function ciscoBlock(di, items){
    ويفضل يترحل لحد ما يتعلّم — بنفس الـid عشان مايتحسبش مرتين */
 function isCarryable(it){
   if(!it || it.k !== 's') return false;
-  if(it.exam || it.plain || it.link) return true;
-  return !LESSONS[it.subj];
+  if(it.examOnly) return false;      /* امتحان فات خلاص — مش شغل يترحل */
+  if(it.plain) return false;         /* بلوك منفرد ليوم واحد بس — مايتكررش في الأيام */
+  return true;                       /* أي حاجة تانية مش متعلّمة: دروس وغير دروس */
 }
 function addCarried(di, items){
   if(di <= 0) return items;
-  let prev;
-  try{ prev = itemsOf(di - 1); }catch(e){ return items; }
-  const prevDate = WEEK[clamp(di-1,0,WEEK.length-1)].date;
+  const ti = todayIdx();
+  if(di > ti) return items;                  /* مفيش ترحيل لأيام لسه جاية */
   const seen = {}, pending = [];
-  prev.forEach(it=>{
-    if(!isCarryable(it)) return;
-    if(S.done[it.id]) return;
-    if(seen[it.id]) return;
-    seen[it.id] = 1;
-    pending.push(it);
-  });
+  /* بنلم كل اللي فات من أول الأسبوع لحد إمبارح — مش يوم واحد بس */
+  for(let d = 0; d < di; d++){
+    let prev;
+    try{ prev = itemsOfBase(d); }catch(e){ continue; }
+    const prevDate = WEEK[clamp(d,0,WEEK.length-1)].date;
+    prev.forEach(it=>{
+      if(!isCarryable(it)) return;
+      if(S.done[it.id]) return;
+      if(seen[it.id]) return;
+      seen[it.id] = 1;
+      pending.push({it:it, date:prevDate});
+    });
+  }
   if(!pending.length) return items;
   let end = Math.max.apply(null, items.map(x=>HMIN(x.to)));
-  const copies = pending.map(it=>{
+  const copies = pending.map(p=>{
+    const it = p.it;
     const dur = Math.max(15, HMIN(it.to) - HMIN(it.from));
     const from = end + 15, to = from + dur;
     end = to;
-    return Object.assign({}, it, {late:true, lateFrom: it.lateFrom || prevDate, carried:true, from: HHMM(from), to: HHMM(to)});
+    return Object.assign({}, it, {late:true, lateFrom: it.lateFrom || p.date, carried:true, from: HHMM(from), to: HHMM(to)});
   });
   return items.concat(copies);
 }
@@ -2502,7 +2578,7 @@ function buildLessonPlan(){
   WEEK.forEach((day,di)=>{
     const rows = [];
     itemsOf(di).forEach(it=>{
-      if(it.k!=='s' || it.exam || it.range) return;
+      if(it.k!=='s' || it.exam || it.range || it.carried) return;   /* المترحّل بياخد نفس دروسه */
       const s = it.subj; if(!LESSONS[s]) return;
       const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);
       const picked = [];
@@ -2523,10 +2599,10 @@ function buildLessonPlan(){
     dayRows.push(rows);
   });
   /* 2) المتأخر بيتضاف فوق خطة اليوم اللي بعده — مش بدل منها */
-  for(let di=0; di<=ti; di++){
+  for(let di=0; di<ti; di++){
     dayRows[di].forEach(r=>{
-      const ended = (di < ti) || (mins(r.it.to) <= cm);
-      if(!ended) return;
+      if(!S.done[r.it.id]) return;      /* البلوك نفسه مش متعلّم: بيتحل بترحيل البلوك كله */
+      const ended = true;
       r.picked.forEach(x=>{
         if(isL(r.it.subj, x.n)) return;
         carry.push({subj:r.it.subj, n:x.n, t:x.t, missedOn: x.lateFrom || WEEK[di].date, minDi: (di < ti ? ti : ti + 1)});
@@ -2990,6 +3066,7 @@ function renderFormula(){
 function renderAll(){
   buildLessonPlan();
   renderHero(); renderToday(); renderDays(); renderPlanToday(); renderPhase();
+  renderLessons();
   renderSubjProgress(); renderHeat(); renderRevision(); renderFormula(); renderStats(); renderHours(); renderStart(); updateTimerUI();
 try{ stRender(); }catch(e){}
 }
@@ -3049,8 +3126,96 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){ $('#focusOverlay').classList.remove('on'); }
 });
 
+/* ---------- قسم «كل الدروس»: كل درس في المنهج، مش المجدول بس ---------- */
+const LES_ORDER = ['عربي','إنجليزي','رياضيات','علوم','تاريخ','فلسفة','ألماني','برمجة'];
+const LES_EXAM = {'عربي':'sec1-ar','رياضيات':'sec1-math','علوم':'sec1-sci','تاريخ':'sec1-hist','إنجليزي':'sec1-en','ألماني':'sec1-de','فلسفة':'sec1-phil','برمجة':'sec1-cs'};
+const LES_TUTOR = {'إنجليزي':{u:'https://moza-lessons.moza-moza11222.workers.dev/my/6d70d18404c17042d0b45ce6', t:'صفحة مستر محمد ↗'}};
+const LES = {subj:'all', q:''};
+function lesSubjects(){ return LES_ORDER.filter(s=> LESSONS[s] && LESSONS[s].length); }
+const LES_TOTAL = lesSubjects().reduce((n,s)=> n + LESSONS[s].length, 0);
+function lesDoneAll(){ let n = 0; lesSubjects().forEach(s=>{ n += subjDone(s); }); return n; }
+function renderLesFilters(){
+  const box = document.getElementById('lesFilters');
+  if(!box) return;
+  let h = '<button type="button" class="fbtn'+(LES.subj==='all'?' on':'')+'" data-lf="all">كل المواد · '+LES_TOTAL+'</button>';
+  lesSubjects().forEach(s=>{
+    h += '<button type="button" class="fbtn'+(LES.subj===s?' on':'')+'" data-lf="'+s+'">'+s+' · '+LESSONS[s].length+'</button>';
+  });
+  box.innerHTML = h;
+}
+function renderLessons(){
+  const box = document.getElementById('lesList');
+  if(!box) return;
+  renderLesFilters();
+  const q = (LES.q||'').trim();
+  const nq = /^\d+$/.test(q) ? Number(q) : 0;
+  const nqq = q ? vnorm(q) : '';
+  let html = '', shown = 0;
+  lesSubjects().forEach(subj=>{
+    if(LES.subj !== 'all' && LES.subj !== subj) return;
+    const arr = LESSONS[subj] || [];
+    const rows = arr.map((t,i)=>({n:i+1, t:t})).filter(x=> !q || vnorm(x.t).indexOf(nqq) >= 0 || x.n === nq);
+    if(!rows.length) return;
+    shown += rows.length;
+    const meta = SUBJ[subj] || {};
+    let links = '';
+    if(LES_EXAM[subj]) links += '<a class="leslink" href="'+EXAM_APP+'exam/'+LES_EXAM[subj]+'" target="_blank" rel="noopener">📝 امتحان المادة</a>';
+    if(LES_TUTOR[subj]) links += '<a class="leslink alt" href="'+LES_TUTOR[subj].u+'" target="_blank" rel="noopener">'+LES_TUTOR[subj].t+'</a>';
+    html += '<div class="lescard" style="--c:'+(meta.c||'var(--brand)')+'">'+
+      '<div class="lesh"><span class="nm">'+ic(meta.i||'i-book')+subj+'</span>'+
+      '<span class="cnt">'+subjDone(subj)+' / '+arr.length+' خلصوا</span><span class="ln"></span>'+links+'</div>';
+    rows.forEach(x=>{
+      const on = isL(subj, x.n);
+      const v = videoFor(subj, x.n);
+      const sm = (SUMMARIES[subj] || {})[String(x.n)];
+      html += '<div class="lerow'+(on?' done':'')+'">'+
+        '<button type="button" class="ltick'+(on?' on':'')+'" data-l="'+subj+':'+x.n+'" aria-pressed="'+on+'" aria-label="علّم على الدرس">'+ic('i-check')+'</button>'+
+        '<div class="lbody"><div class="ltitle">'+x.n+'. '+x.t+'</div><div class="lchips">'+
+        (sm ? sumChip(sm) : '<span class="vbtn off">ملخص قريبًا</span>')+
+        (v ? '<button type="button" class="vbtn" data-vs="'+subj+'" data-vn="'+x.n+'">▶ فيديو</button>'
+           : '<span class="vbtn off">فيديو قريبًا</span>')+
+        '</div></div></div>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html || '<div class="lesempty">مفيش درس بالاسم ده — جرّب كلمة تانية.</div>';
+  const hint = document.getElementById('lesHint');
+  if(hint) hint.textContent = q ? (shown + ' نتيجة') : (lesDoneAll() + ' / ' + LES_TOTAL + ' خلصت');
+}
+
+/* مشغل الفيديو جوه الخطة (iframe على moza-lessons) */
+function openVid(subj, n){
+  const v = videoFor(subj, n);
+  if(!v){ toast('الفيديو ده لسه مش جاهز'); return; }
+  const t = (LESSONS[subj] || [])[n-1] || '';
+  document.getElementById('vidTitle').textContent = subj + ' — الدرس ' + n + ': ' + t;
+  document.getElementById('vidOpen').href = v;
+  document.getElementById('vidFrame').src = v;
+  document.getElementById('vidOv').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeVid(){
+  const ov = document.getElementById('vidOv');
+  if(!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.getElementById('vidFrame').src = 'about:blank';
+  document.body.style.overflow = '';
+}
+document.addEventListener('click', function(e){
+  const v = e.target.closest ? e.target.closest('[data-vs]') : null;
+  if(v){ e.preventDefault(); openVid(v.getAttribute('data-vs'), Number(v.getAttribute('data-vn'))); return; }
+  const f = e.target.closest ? e.target.closest('[data-lf]') : null;
+  if(f){ LES.subj = f.getAttribute('data-lf'); renderLessons(); return; }
+  if(e.target.id === 'vidClose'){ closeVid(); return; }
+  if(e.target.id === 'vidOv'){ closeVid(); }
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeVid(); });
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id === 'lesSearch'){ LES.q = e.target.value; renderLessons(); }
+});
+
 /* ---------- التنقل ---------- */
-const VIEWS = ['overview','plan','timer','progress'];
+const VIEWS = ['overview','plan','lessons','timer','progress'];
 function go(v, push){
   if(!VIEWS.includes(v)) v = 'overview';
   VIEWS.forEach(x=>{
