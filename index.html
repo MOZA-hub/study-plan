@@ -1711,7 +1711,13 @@ function blockTone(id){
   return 1;
 }
 const LPLAN = {};
-function buildLessonPlan(){
+/* التوزيع بيتحسب مرة واحدة في الجلسة لنفس اليوم — لو اتعاد بعد كل تعليم، الدرس اللي اتعلّم
+   بيختفي من البلوك وبيظهر مكانه الدرس اللي بعده، فيبان كإن التعليم مش شغال. */
+let LPLAN_SIG = '';
+function buildLessonPlan(force){
+  const _sig = todayISO()+'|'+startOf()+'|'+weekNum();
+  if(!force && LPLAN_SIG === _sig && Object.keys(LPLAN).length) return;
+  LPLAN_SIG = _sig;
   Object.keys(LPLAN).forEach(k=>delete LPLAN[k]);
   const ptr = {};
   Object.keys(LESSONS).forEach(s=>{ ptr[s]=1; });
