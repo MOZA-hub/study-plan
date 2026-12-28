@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v80';
+const VERSION = 'sp-v81';
 /* صفحة تنبيه بسيطة لو الملخص مفتحش أوفلاين قبل كده */
 const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -288,6 +288,35 @@ async function precacheAll(){
   await Promise.all(Array.from({length: n}, worker));
 }
 
+/* ---------- دعم Range للملفات المتكاشة ----------
+   متصفح كروم بيطلب الـPDF بأجزاء (Range). لو رجّعنا له الملف كله بـ200 بيعرض «Failed to load PDF document».
+   فبنقطّع الملف المتكاش وبنرجّع 206 بالجزء المطلوب، أوفلاين وأونلاين. */
+function parseRange(h, size){
+  const m = /bytes=(\d*)-(\d*)/.exec(h || '');
+  if(!m) return null;
+  let s = m[1] === '' ? size - Number(m[2]) : Number(m[1]);
+  let e = (m[1] === '' || m[2] === '') ? size - 1 : Number(m[2]);
+  if(isNaN(s) || isNaN(e) || s < 0 || s > e) return null;
+  if(e >= size) e = size - 1;
+  return {s: s, e: e};
+}
+async function serveCached(hit, req){
+  if(!hit) return null;
+  const range = req.headers.get('range');
+  if(!range) return hit;
+  try{
+    const buf = await hit.clone().arrayBuffer();
+    const rg = parseRange(range, buf.byteLength);
+    if(!rg) return hit;
+    const chunk = buf.slice(rg.s, rg.e + 1);
+    const headers = new Headers(hit.headers);
+    headers.set('Content-Range', 'bytes ' + rg.s + '-' + rg.e + '/' + buf.byteLength);
+    headers.set('Content-Length', String(chunk.byteLength));
+    headers.set('Accept-Ranges', 'bytes');
+    return new Response(chunk, {status: 206, statusText: 'Partial Content', headers: headers});
+  }catch(err){ return hit; }
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     await precacheAll().catch(() => {});
@@ -370,7 +399,7 @@ self.addEventListener('fetch', e => {
       if (!isApp) {
         // ملف ملخص أو أي صفحة تانية: الكاش الأول (عشان يفتح أوفلاين بعد أول فتح)، وبعدين النت وبيتخزن
         const hit = await c.match(url.href, {ignoreSearch: true});
-        if (hit) return hit;
+        if (hit) return (await serveCached(hit, req)) || hit;
         try {
           const fresh = await fetch(url.href, {cache: 'no-store'});
           if (fresh && fresh.ok) {
@@ -399,12 +428,13 @@ self.addEventListener('fetch', e => {
   // باقي الملفات: من الكاش فورًا مع تحديث في الخلفية
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
-    const hit = await c.match(req);
+    const hit = await c.match(req, {ignoreSearch: true});
+    if (hit) return (await serveCached(hit, req)) || hit;
     const net = fetch(req).then(async r => {
       if (r && r.ok) { const cc = await caches.open(VERSION); await cc.put(req, r.clone()); }
       return r;
     }).catch(() => null);
-    return hit || (await net) || Response.error();
+    return (await net) || Response.error();
   })());
 });
 
