@@ -1367,12 +1367,7 @@ const ic = id => '<svg class="ic"><use href="#'+id+'"/></svg>';
 const AR_D = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const AR_M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtDate = d => AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()];
-const todayIdx = () => {
-  const iso = todayISO();   /* نفس قاعدة الـ٤ الصبح */
-  const i = WEEK.findIndex(d => d.date === iso);
-  if(i >= 0) return i;
-  return iso < WEEK[0].date ? 0 : WEEK.length - 1;
-};
+const todayIdx = () => Math.min(WEEK.length - 1, Math.max(0, anchor().i));
 const mins = t => { const p = String(t).split(':'); return Number(p[0])*60 + Number(p[1]||0); };
 const itemMin = it => mins(it.to) - mins(it.from);
 function minLabel(m){
@@ -1527,10 +1522,22 @@ function fmtHours(m){
 
 /* ---------- حالة محفوظة ---------- */
 const KEY = 'study-plan.week.v1';
-/* اليوم بيتقلب ٤ الصبح مش ١٢ بالليل: لو لسه بذاكر بعد نص الليل، يفضل على يومه اللي بدأه */
-const DAY_ROLL_HOURS = 4;
-const nowDay = () => new Date(Date.now() - DAY_ROLL_HOURS*3600*1000);
-const todayISO = () => { const d=nowDay(); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
+/* ===== اليوم المفتوح (الأنكور) =====
+   اليوم الدراسي بيفضل مفتوح لحد ما كل بنوده تتعلّم. أول ما يخلص، اليوم اللي بعده يفتح على طول.
+   ولو ما خلصش، بيتقلب لوحده الساعة ٩ الصبح. الأنكور محفوظ في S عشان يفضل بعد الريفريش. */
+const realTodayISO = () => { const d=new Date(); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
+function clockIdx(){
+  const iso = realTodayISO();
+  const i = WEEK.findIndex(d => d.date === iso);
+  if(i >= 0) return i;
+  return iso < WEEK[0].date ? 0 : WEEK.length - 1;
+}
+let ANCHOR = null;
+function anchor(){
+  if(!ANCHOR) ANCHOR = {i: clockIdx(), d: realTodayISO()};
+  return ANCHOR;
+}
+const todayISO = () => { const i = anchor().i; return (WEEK[i] && WEEK[i].date) || realTodayISO(); };
 const defState = () => ({theme:'dark', done:{}, notes:{}, acc:{}, len:50, tsel:0, filter:'all',
   cycles:{date:todayISO(), n:0, focus:0, brk:0}});
 let S;
@@ -1538,8 +1545,33 @@ try { S = Object.assign(defState(), JSON.parse(localStorage.getItem(KEY)||'{}'))
 if(!S.done) S.done = {};
 if(!S.notes) S.notes = {};
 if(!S.acc) S.acc = {};
+/* نوصّل الأنكور بالحالة المحفوظة */
+if(S.anchor && typeof S.anchor.i === 'number'){ ANCHOR = {i: Math.min(WEEK.length-1, Math.max(0, S.anchor.i)), d: S.anchor.d || realTodayISO()}; }
+else { S.anchor = anchor(); }
 if(!S.cycles || S.cycles.date !== todayISO()) S.cycles = {date:todayISO(), n:0, focus:0, brk:0};
-function save(){ try{ const out = Object.assign({}, S); delete out.filter; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
+function save(){ try{ S.anchor = anchor(); const out = Object.assign({}, S); delete out.filter; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
+
+/* يوم مفتوح واحد: يفضل مفتوح لحد ما يخلص، وبعدين اللي بعده على طول؛ ولو ما خلصش بيتقلب ٩ الصبح */
+function syncAnchor(){
+  const a = anchor();
+  let changed = false;
+  try{
+    const iso = realTodayISO();
+    const last = WEEK.length - 1;
+    if(a.i < last){
+      if(dayDone(a.i)){ a.i++; a.d = iso; changed = true; }            /* خلّص اليوم كله: اللي بعده على طول */
+      else if(new Date().getHours() >= 9 && iso > a.d){ a.i++; a.d = iso; changed = true; }  /* ما خلصش: يتقلب ٩ الصبح */
+    }
+  }catch(e){}
+  if(changed) save();
+  return changed;
+}
+let _lastAnchorSync = 0;
+function maybeSyncAnchor(){
+  if(Date.now() - _lastAnchorSync < 5000) return;
+  _lastAnchorSync = Date.now();
+  if(syncAnchor()) renderAll();
+}
 function resetDaily(){ if(S.cycles.date!==todayISO()) S.cycles={date:todayISO(),n:0,focus:0,brk:0}; }
 
 /* ---------- حسابات ---------- */
@@ -2186,6 +2218,7 @@ function phaseDone(){
 }
 let _lastTick = Date.now(), _lastHoursSave = 0;
 function tick(){
+  maybeSyncAnchor();
   const now = Date.now();
   if(T.running && T.mode === 'study'){
     const d = Math.max(0, Math.min(now - _lastTick, 5000));
