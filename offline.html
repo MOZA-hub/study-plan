@@ -2594,9 +2594,28 @@ function sumChip(u){
 function summaryChip(subj, n){
   return sumChip((SUMMARIES[subj] || {})[n]);
 }
+/* إزاحة دروس البلوك المترحّل: الدروس بتتعرض من بداية البلوك نفسه (مش بمواعيد يومها القديم) */
+function lessonShift(it, list){
+  if(!it || !it.carried || !list || !list.length) return 0;
+  return mins(it.from) - list[0].from;
+}
+function blockRealEnd(it){
+  let end = mins(it.to);
+  try{
+    if(it.k === 's' && !it.exam && !it.plain && LESSONS[it.subj]){
+      const L = LPLAN[it.id] || [];
+      if(L.length){
+        const last = L[L.length-1].to + lessonShift(it, L);
+        if(last > end) end = last;
+      }
+    }
+  }catch(e){}
+  return end;
+}
 function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
   if(!list.length) return '<div class="ltopic">خلصت دروس المادة دي كلها 👌</div>';
+  const sh = lessonShift(it, list);
   const range = list.length>1 ? ('من درس '+list[0].n+' لدرس '+list[list.length-1].n+' · '+list.length+' دروس') : ('درس '+list[0].n);
   let toneBtn = '';
   try{
@@ -2607,7 +2626,7 @@ function lessonBlockHtml(it){
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
       return '<div class="lrow"><button type="button" class="ltick'+(on?' on':'')+'" data-l="'+it.subj+':'+x.n+'" aria-pressed="'+on+'" style="width:26px;height:26px;flex:0 0 26px;border-radius:8px">'+ic('i-check')+'</button>'+
-        '<span class="lth">'+minLabel(x.from)+' – '+minLabel(x.to)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+lateChip(x)+'</span></div>';
+        '<span class="lth">'+minLabel(x.from+sh)+' – '+minLabel(x.to+sh)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+lateChip(x)+'</span></div>';
     }).join('')+'</div>';
 }
 
@@ -2733,7 +2752,7 @@ function itemNode(it){
     '<div class="lbody">'+
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
       ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+sumChip(it.sum)+'</div>')+
-      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(mins(it.to))+' · '+itemMin(it)+' دقيقة'+(it.late && it.lateFrom ? ' · '+lateChip({late:true, lateFrom:it.lateFrom}) : '')+'</div>'+
+      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(blockRealEnd(it))+' · '+(blockRealEnd(it)-mins(it.from))+' دقيقة'+(it.late && it.lateFrom ? ' · '+lateChip({late:true, lateFrom:it.lateFrom}) : '')+'</div>'+
       (it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
         + (it.link3 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link3+'" target="_blank" rel="noopener">الامتحان ↗</a>' : '')
