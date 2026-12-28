@@ -225,6 +225,7 @@ svg.ic{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
   border-radius:14px; padding:5px}
 .seg button{flex:1; padding:9px 8px; border-radius:10px; font-size:12.5px; font-weight:500; color:var(--muted); transition:.15s; white-space:nowrap}
 .seg button:hover{color:var(--ink)}
+.seg button.hot{border:1px solid var(--brand); color:var(--brand-ink); font-weight:700}
 .seg button.on{background:var(--brand); color:#fff; font-weight:600;
   box-shadow:0 8px 18px -10px color-mix(in srgb, var(--brand) 90%, transparent)}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:12px 18px;
@@ -2077,7 +2078,7 @@ window.addEventListener('unhandledrejection', function(e){
 });
 
 /* ---------- التايمر ---------- */
-const LENS = [15,25,45,50,60,90];
+const LENS = [15,25,45,50,60,90,120];
 const breakFor = m => clamp(Math.round(m*0.2),3,20);
 let T = { mode:'study', running:false, endsAt:0, remain:S.len*60000, studyMin:S.len, brkMs:breakFor(S.len)*60000 };
 if(S.timer && S.timer.mode){
@@ -2197,7 +2198,7 @@ function renderFormula(){
   const seg = $('#tLenSeg'); if(!seg) return;
   seg.innerHTML = '';
   LENS.forEach(m=>{
-    const btn = el('button', m===T.studyMin?'on':'', m+'د');
+    const btn = el('button', (m===T.studyMin?'on ':'')+(m===120?'hot':''), m+'د');
     btn.addEventListener('click', ()=>{
       if(T.running) return toast('وقف التايمر الأول');
       T.studyMin = m; S.len = m; T.brkMs = breakFor(m)*60000;
