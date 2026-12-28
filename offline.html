@@ -1526,15 +1526,17 @@ const KEY = 'study-plan.week.v1';
    اليوم الدراسي بيفضل مفتوح لحد ما كل بنوده تتعلّم. أول ما يخلص، اليوم اللي بعده يفتح على طول.
    ولو ما خلصش، بيتقلب لوحده الساعة ٩ الصبح. الأنكور محفوظ في S عشان يفضل بعد الريفريش. */
 const realTodayISO = () => { const d=new Date(); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
+/* تاريخ "الشغل": قبل ٩ الصبح لسه على يوم إمبارح */
+const bizDateISO = () => { const d=new Date(); if(d.getHours() < 9) d.setDate(d.getDate()-1); return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'); };
 function clockIdx(){
-  const iso = realTodayISO();
+  const iso = bizDateISO();
   const i = WEEK.findIndex(d => d.date === iso);
   if(i >= 0) return i;
   return iso < WEEK[0].date ? 0 : WEEK.length - 1;
 }
 let ANCHOR = null;
 function anchor(){
-  if(!ANCHOR) ANCHOR = {i: clockIdx(), d: realTodayISO()};
+  if(!ANCHOR) ANCHOR = {i: clockIdx(), d: bizDateISO()};
   return ANCHOR;
 }
 const todayISO = () => { const i = anchor().i; return (WEEK[i] && WEEK[i].date) || realTodayISO(); };
@@ -1546,7 +1548,7 @@ if(!S.done) S.done = {};
 if(!S.notes) S.notes = {};
 if(!S.acc) S.acc = {};
 /* نوصّل الأنكور بالحالة المحفوظة */
-if(S.anchor && typeof S.anchor.i === 'number'){ ANCHOR = {i: Math.min(WEEK.length-1, Math.max(0, S.anchor.i)), d: S.anchor.d || realTodayISO()}; }
+if(S.anchor && typeof S.anchor.i === 'number'){ ANCHOR = {i: Math.min(WEEK.length-1, Math.max(0, S.anchor.i)), d: S.anchor.d || bizDateISO()}; }
 else { S.anchor = anchor(); }
 if(!S.cycles || S.cycles.date !== todayISO()) S.cycles = {date:todayISO(), n:0, focus:0, brk:0};
 function save(){ try{ S.anchor = anchor(); const out = Object.assign({}, S); delete out.filter; localStorage.setItem(KEY, JSON.stringify(out)); }catch(e){} }
@@ -1556,7 +1558,7 @@ function syncAnchor(){
   const a = anchor();
   let changed = false;
   try{
-    const iso = realTodayISO();
+    const iso = bizDateISO();
     const last = WEEK.length - 1;
     if(a.i < last){
       if(dayDone(a.i)){ a.i++; a.d = iso; changed = true; }            /* خلّص اليوم كله: اللي بعده على طول */
