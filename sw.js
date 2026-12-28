@@ -1,5 +1,20 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v67';
+const VERSION = 'sp-v69';
+/* صفحة تنبيه بسيطة لو الملخص مفتحش أوفلاين قبل كده */
+const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+ + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+ + '<title>الملخص محتاج نت مرة واحدة</title>'
+ + '<style>body{background:#050b08;color:#e9f5ef;font-family:system-ui,-apple-system,Segoe UI,sans-serif;'
+ + 'margin:0;padding:28px 20px;text-align:center;line-height:1.9}'
+ + '.b{max-width:420px;margin:60px auto;background:#0b1512;border:1px solid rgba(255,255,255,.1);'
+ + 'border-radius:22px;padding:26px 20px}h1{font-size:20px;color:#3ee79e;margin:0 0 12px}'
+ + 'p{color:#8ea89a;font-size:15px;margin:8px 0}a{display:inline-block;margin-top:18px;background:#18c37d;'
+ + 'color:#04120c;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px}</style></head><body>'
+ + '<div class="b"><h1>الملخص ده محتاج نت مرة واحدة</h1>'
+ + '<p>الملخص بيتحفظ على الجهاز أول مرة تفتحه. افتحه مرة واحدة والنت شغال، وبعد كده هيفتح معاك من غير نت.</p>'
+ + '<p>ولو النت موجود دلوقتي، جرّب تفتحه تاني.</p>'
+ + '<a href="./">رجوع للخطة</a></div></body></html>';
+
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = [
   './',
@@ -100,9 +115,19 @@ self.addEventListener('fetch', e => {
         return null;
       };
       if (!isApp) {
-        // ملف ملخص أو أي صفحة تانية: من النت زي ما هي، ولو مفيش نت نرجّعه للخطة بدل صفحة فاضية
-        try { return await fetch(req); }
-        catch (err) { return (await cachedApp()) || Response.error(); }
+        // ملف ملخص أو أي صفحة تانية: الكاش الأول (عشان يفتح أوفلاين بعد أول فتح)، وبعدين النت وبيتخزن
+        const hit = await c.match(url.href, {ignoreSearch: true});
+        if (hit) return hit;
+        try {
+          const fresh = await fetch(url.href, {cache: 'no-store'});
+          if (fresh && fresh.ok) {
+            try { await c.put(url.href, fresh.clone()); } catch (e) {}
+          }
+          return fresh;
+        } catch (err) {
+          // مش متكاش وأوفلاين: صفحة تنبيه واضحة بدل صفحة فاضية
+          return new Response(NOT_CACHED_HTML, {status: 200, headers: {'Content-Type': 'text/html; charset=utf-8'}});
+        }
       }
       try {
         const fresh = await fetch(req, { cache: 'no-store', redirect: 'follow' });
