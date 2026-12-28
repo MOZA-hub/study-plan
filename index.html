@@ -641,6 +641,26 @@ body{padding-bottom:0}
 .vidft{padding:8px 11px;font-size:11px;color:var(--muted);display:flex;gap:10px;
   justify-content:space-between;flex-wrap:wrap}
 </style>
+<style id="frSkin">
+/* ===== المراجعات النهائية (KING) ===== */
+.frcard{background:linear-gradient(135deg,rgba(24,195,125,.12),rgba(24,195,125,.02));
+  border:1.5px solid color-mix(in srgb,var(--brand) 45%,transparent);border-radius:16px;
+  padding:13px;margin:0 0 12px}
+.frcard .frtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.frcard .frname{font-size:15px;font-weight:800;color:var(--ink)}
+.frcard .frtag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:rgba(24,195,125,.18);border:1px solid rgba(24,195,125,.45);color:var(--brand-ink)}
+.frcard .frprice{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--brand-ink);
+  background:var(--surface-2);border:1px solid var(--line-2);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.frcard .frnote{font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:8px}
+.frrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.frrow .frttl{flex:1;min-width:150px;font-size:12.5px;color:var(--ink);line-height:1.6}
+.frrow .frpg{font-size:11px;color:var(--muted);white-space:nowrap}
+.frrow .frsub{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.frrow .fropen{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  padding:6px 12px;border-radius:99px;border:1px solid var(--brand);background:var(--brand);
+  color:#04241a;text-decoration:none;white-space:nowrap}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3167,6 +3187,29 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){ $('#focusOverlay').classList.remove('on'); }
 });
 
+/* ---------- المراجعات النهائية (KING) — السعر بيتغير من السطر اللي تحت ده بس ---------- */
+const FINAL_REVIEWS = {
+  subj: 'عربي',
+  note: 'مراجعة نهائية منفصلة عن دروس المنهج — من KING، لأولى ثانوي الترم الأول. كل مراجعة بسعرها وكودها. بتفتح في تاب جديد — ومحتاجة نت.',
+  items: [
+    {t:'مراجعة اللغة العربية — أولى ثانوي الترم الأول', p:'٣٤ صفحة', price:'٥٠ ج', u:'./reviews/king-arabic-final.pdf'},
+    {t:'مراجعة قصة عنترة — أولى ثانوي الترم الأول', p:'٧٦ صفحة', price:'٥٠ ج', u:'./reviews/king-antara-final.pdf'}
+  ]
+};
+function finalReviewsCard(){
+  const fr = FINAL_REVIEWS;
+  let rows = '';
+  fr.items.forEach(x=>{
+    rows += '<div class="frrow"><div class="frttl">'+x.t+'<span class="frsub">'+x.p+' · بكود خاص</span></div>'+
+      '<span class="frprice">'+x.price+'</span>'+
+      '<a class="fropen" href="'+x.u+'" target="_blank" rel="noopener" data-fr="1">افتح المراجعة ↗</a></div>';
+  });
+  return '<div class="frcard" id="frCard">'+
+    '<div class="frtop"><span class="frname">المراجعات النهائية</span>'+
+    '<span class="frtag">مراجعة نهائية</span></div>'+
+    '<div class="frnote">'+fr.note+'</div>'+ rows +'</div>';
+}
+
 /* ---------- قسم «كل الدروس»: كل درس في المنهج، مش المجدول بس ---------- */
 const LES_ORDER = ['عربي','إنجليزي','رياضيات','علوم','تاريخ','فلسفة','ألماني','برمجة'];
 const LES_EXAM = {'عربي':'sec1-ar','رياضيات':'sec1-math','علوم':'sec1-sci','تاريخ':'sec1-hist','إنجليزي':'sec1-en','ألماني':'sec1-de','فلسفة':'sec1-phil','برمجة':'sec1-cs'};
@@ -3192,6 +3235,7 @@ function renderLessons(){
   const nq = /^\d+$/.test(q) ? Number(q) : 0;
   const nqq = q ? vnorm(q) : '';
   let html = '', shown = 0;
+  if(!q && (LES.subj === 'all' || LES.subj === FINAL_REVIEWS.subj)) html += finalReviewsCard();
   lesSubjects().forEach(subj=>{
     if(LES.subj !== 'all' && LES.subj !== subj) return;
     const arr = LESSONS[subj] || [];
