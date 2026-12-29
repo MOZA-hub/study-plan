@@ -1486,7 +1486,34 @@ function addCarried(di, items){
   });
   return items.concat(copies);
 }
-function itemsOf(di){ return ciscoBlock(di, addCarried(di, itemsOfBase(di))); }
+/* بريك بين كل مادتين: لو بلوكين دراسة ورا بعض من غير بريك، نحشر ١٥ دقيقة بينهم */
+function withBreaks(items){
+  items = items.slice();          /* نسخة محلية: مش بنلمس الكاش */
+  const out = [];
+  for(let i=0;i<items.length;i++){
+    const it = items[i];
+    if(i>0){
+      const prev = items[i-1];
+      const bothStudy = prev.k==='s' && it.k==='s' && !prev.exam && !it.exam;
+      if(bothStudy){
+        const a = mins(prev.to), b = mins(it.from);
+        if(b - a < 15){
+          const brk = {k:'b', label:'بريك', from: HHMM(a), to: HHMM(a+15)};
+          const shift = (a+15) - b;
+          out.push(brk);
+          // نزحزح اللي بعده لو مش درس ثابت
+          for(let j=i;j<items.length;j++){
+            if(items[j].k==='l') break;
+            items[j] = Object.assign({}, items[j], {from: HHMM(mins(items[j].from)+shift), to: HHMM(mins(items[j].to)+shift)});
+          }
+        }
+      }
+    }
+    out.push(items[i]);
+  }
+  return out;
+}
+function itemsOf(di){ return withBreaks(ciscoBlock(di, addCarried(di, itemsOfBase(di)))); }
 function renderStart(){
   const inp = document.getElementById('startTime'); if(!inp) return;
   const items = itemsOf(todayIdx());
@@ -2210,6 +2237,24 @@ function creditStudy(m){
 function nextBreak(){
   return (S.cycles.n>0 && S.cycles.n % 4 === 0) ? Math.min(30, breakFor(T.studyMin)*2) : breakFor(T.studyMin);
 }
+/* جرس عالي لآخر البريك */
+function bellLoud(){
+  try{
+    const ac = alarmCtx(); if(!ac) return;
+    try{ if(ac.state === 'suspended') ac.resume(); }catch(e){}
+    const t0 = ac.currentTime + 0.02;
+    for(let i=0;i<6;i++){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = (i%2 ? 1046 : 880);
+      const s = t0 + i*0.28;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.9, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.24);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.26);
+    }
+    if(navigator.vibrate) navigator.vibrate([400,150,400,150,600]);
+  }catch(e){}
+}
 function phaseDone(){
   if(T.mode==='study'){
     creditStudy(T.studyMin);
@@ -2219,7 +2264,7 @@ function phaseDone(){
   } else {
     resetDaily(); S.cycles.brk += Math.round(T.brkMs/60000); save();
     T.mode='study'; T.remain = T.studyMin*60000; T.endsAt = Date.now()+T.remain; T.running=true;
-    beep(); toast('خلص البريك، نرجع نذاكر');
+    bellLoud(); toast('خلص البريك، نرجع نذاكر');
   }
   saveTimer(); renderAll();
 }
