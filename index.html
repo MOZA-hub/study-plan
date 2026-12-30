@@ -600,7 +600,7 @@ body{padding-bottom:0}
   .heroimg{margin:-26px -26px 0}
   .heroimg img{height:196px}
 }
-</style>
+.vidbox{margin-inline-start:6px;display:inline-block;vertical-align:middle}.vidbox>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.5);background:rgba(24,195,125,.12);color:var(--brand-ink);font-size:11px}.vidbox>summary::-webkit-details-marker{display:none}.vidlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}</style>
 <style id="lesSkin">
 /* ===== قسم «كل الدروس» ===== */
 [hidden]{display:none !important}
@@ -1737,11 +1737,16 @@ const EN_EXTRA = {
 const VID_BASE = 'https://moza-hub.github.io/moza-media/media/';
 const VID_EXTRA = {"عربي":{"1":[["جزء ١","nahw/nahw-01.mp4"],["جزء ٢","nahw/nahw-02.mp4"],["جزء ٣","nahw/nahw-03.mp4"],["جزء ٤","nahw/nahw-04.mp4"],["جزء ٥","nahw/nahw-05.mp4"],["جزء ٦","nahw/nahw-06.mp4"],["جزء ٧","nahw/nahw-07.mp4"],["جزء ٨","nahw/nahw-08.mp4"],["جزء ٩","nahw/nahw-09.mp4"],["جزء ١٠","nahw/nahw-10.mp4"],["جزء ١١","nahw/nahw-11.mp4"],["جزء ١٢","nahw/nahw-12.mp4"],["جزء ١٣","nahw/nahw-13.mp4"],["جزء ١٤","nahw/nahw-14.mp4"],["جزء ١٥","nahw/nahw-15.mp4"],["جزء ١٦","nahw/nahw-16.mp4"],["جزء ١٧","nahw/nahw-17.mp4"],["جزء ١٨","nahw/nahw-18.mp4"],["جزء ١٩","nahw/nahw-19.mp4"],["جزء ٢١","nahw/nahw-21.mp4"]]}};
 const VID_DAY = {"2027-01-04":[["جزء ١","deen/deen-01.mp4"],["جزء ٢","deen/deen-02.mp4"],["جزء ٣","deen/deen-03.mp4"],["جزء ٤","deen/deen-04.mp4"],["جزء ٥","deen/deen-05.mp4"],["جزء ٦","deen/deen-06.mp4"],["جزء ٧","deen/deen-07.mp4"],["جزء ٨","deen/deen-08.mp4"],["جزء ٩","deen/deen-09.mp4"],["جزء ١٠","deen/deen-10.mp4"],["جزء ١١","deen/deen-11.mp4"],["جزء ١٢","deen/deen-12.mp4"],["جزء ١٣","deen/deen-13.mp4"]]};
-function vidChips(subj, n){
-  const a = (VID_EXTRA[subj] || {})[n] || [];
+function partBtns(a){
   return a.map(function(x){
     return '<button type="button" class="vbtn" data-part="'+VID_BASE+x[1]+'" data-pt="'+x[0]+'">▶ '+x[0]+'</button>';
   }).join('');
+}
+function vidChips(subj, n){
+  const a = (VID_EXTRA[subj] || {})[n] || [];
+  if(!a.length) return '';
+  if(a.length <= 4) return partBtns(a);
+  return '<details class="vidbox"><summary>▶ فيديوهات الدرس · '+a.length+' جزء</summary><div class="vidlist">'+partBtns(a)+'</div></details>';
 }
 async function openPart(url, title){
   const ov = document.getElementById('vidOv'), fr = document.getElementById('vidFrame');
@@ -1959,9 +1964,7 @@ function fillList(box, di){
   const dayParts = (typeof VID_DAY !== 'undefined' && VID_DAY[WEEK[di].date]) || [];
   if(dayParts.length){
     const c = el('div','planline daymedia');
-    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + dayParts.map(function(x){
-      return '<button type="button" class="vbtn" data-part="'+VID_BASE+x[1]+'" data-pt="'+x[0]+'">▶ '+x[0]+'</button>';
-    }).join('');
+    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + partBtns(dayParts);
     box.appendChild(c);
   }
   itemsOf(di).forEach(it=> box.appendChild(itemNode(it)));
