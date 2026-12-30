@@ -1733,6 +1733,38 @@ const EN_EXTRA = {
   26: [['ملخص Unit 6','./summaries/en-u6.pdf']],
   30: [['امتحان شامل U5-6','./summaries/en-exam-u5-6.pdf']]
 };
+/* فيديوهات الخطة: أجزاء صغيرة على GitHub Pages، بتتحمّل مرة واحدة وتشتغل أوفلاين بعدها */
+const VID_BASE = 'https://moza-hub.github.io/moza-media/media/';
+const VID_EXTRA = { /* 'مادة': { رقم الدرس: [['اسم الجزء','مسار الملف'], ...] } */ };
+function vidChips(subj, n){
+  const a = (VID_EXTRA[subj] || {})[n] || [];
+  return a.map(function(x){
+    return '<button type="button" class="vbtn" data-part="'+VID_BASE+x[1]+'" data-pt="'+x[0]+'">▶ '+x[0]+'</button>';
+  }).join('');
+}
+async function openPart(url, title){
+  const ov = document.getElementById('vidOv'), fr = document.getElementById('vidFrame');
+  if(!ov || !fr) return;
+  document.getElementById('vidTitle').textContent = title || 'فيديو';
+  document.getElementById('vidOpen').href = url;
+  fr.src = 'about:blank';
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  try{
+    const c = await caches.open('plan-media');
+    let hit = await c.match(url);
+    if(!hit){
+      const r = await fetch(url, {mode: 'cors'});
+      if(r && r.ok){ await c.put(url, r.clone()); hit = r; }
+    }
+    if(hit){
+      const b = await hit.blob();
+      fr.src = URL.createObjectURL(b);
+      return;
+    }
+  }catch(e){}
+  fr.src = url;   /* لو الكاش مش متاح، نشغله من النت */
+}
 function extraChips(subj, n){
   if(subj !== 'إنجليزي') return '';
   const a = EN_EXTRA[n] || [];
@@ -1772,7 +1804,7 @@ function lessonBlockHtml(it){
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
       return '<div class="lrow"><button type="button" class="ltick'+(on?' on':'')+'" data-l="'+it.subj+':'+x.n+'" aria-pressed="'+on+'" style="width:26px;height:26px;flex:0 0 26px;border-radius:8px">'+ic('i-check')+'</button>'+
-        '<span class="lth">'+minLabel(x.from+sh)+' – '+minLabel(x.to+sh)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+extraChips(it.subj, x.n)+lateChip(x)+'</span></div>';
+        '<span class="lth">'+minLabel(x.from+sh)+' – '+minLabel(x.to+sh)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+extraChips(it.subj, x.n)+vidChips(it.subj, x.n)+lateChip(x)+'</span></div>';
     }).join('')+'</div>';
 }
 
@@ -2470,7 +2502,7 @@ function renderLessons(){
       html += '<div class="lerow'+(on?' done':'')+'">'+
         '<button type="button" class="ltick'+(on?' on':'')+'" data-l="'+subj+':'+x.n+'" aria-pressed="'+on+'" aria-label="علّم على الدرس">'+ic('i-check')+'</button>'+
         '<div class="lbody"><div class="ltitle">'+x.n+'. '+x.t+'</div><div class="lchips">'+
-        (sm ? sumChip(sm) : '<span class="vbtn off">ملخص قريبًا</span>')+extraChips(subj, x.n)+
+        (sm ? sumChip(sm) : '<span class="vbtn off">ملخص قريبًا</span>')+extraChips(subj, x.n)+vidChips(subj, x.n)+
         (v ? '<button type="button" class="vbtn" data-vs="'+subj+'" data-vn="'+x.n+'">▶ فيديو</button>'
            : '<span class="vbtn off">فيديو قريبًا</span>')+
         '</div></div></div>';
@@ -2503,6 +2535,8 @@ function closeVid(){
 document.addEventListener('click', function(e){
   const v = e.target.closest ? e.target.closest('[data-vs]') : null;
   if(v){ e.preventDefault(); openVid(v.getAttribute('data-vs'), Number(v.getAttribute('data-vn'))); return; }
+  const pt = e.target.closest ? e.target.closest('[data-part]') : null;
+  if(pt){ e.preventDefault(); openPart(pt.getAttribute('data-part'), pt.getAttribute('data-pt')); return; }
   const f = e.target.closest ? e.target.closest('[data-lf]') : null;
   if(f){ LES.subj = f.getAttribute('data-lf'); renderLessons(); return; }
   if(e.target.id === 'vidClose'){ closeVid(); return; }
