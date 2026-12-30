@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v74';
+const VERSION = 'sp-v75';
 /* صفحة تنبيه بسيطة لو الملخص مفتحش أوفلاين قبل كده */
 const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -16,6 +16,8 @@ const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta ch
  + '<a href="./">رجوع للخطة</a></div></body></html>';
 
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+/* فيديوهات الخطة (أجزاء صغيرة على GitHub Pages): تتخزن أول ما تتفتح وتشتغل أوفلاين بعد كده */
+const MEDIA_HOSTS = ['moza-hub.github.io'];
 const SHELL = [
   './',
   './index.html',
@@ -81,7 +83,8 @@ self.addEventListener('fetch', e => {
 
   // خطوط جوجل: تتخزن أول ما تتحمّل عشان تبان بنفس الشكل من غير نت
   if (url.origin !== self.location.origin) {
-    if (FONT_HOSTS.indexOf(url.hostname) === -1) return;
+    const isMedia = MEDIA_HOSTS.indexOf(url.hostname) !== -1 && url.pathname.indexOf('/moza-media/') === 0;
+    if (FONT_HOSTS.indexOf(url.hostname) === -1 && !isMedia) return;
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
       const hit = await c.match(req);
