@@ -2729,7 +2729,7 @@ applyTheme();
 bindLayout();
 document.querySelectorAll('#filters .fbtn').forEach(b=>b.classList.toggle('on', b.dataset.f===S.filter));
 renderAll();
-go((location.hash||'').replace('#/',''), true);
+go((location.hash||'').replace('#/','') || 'plan', true);   /* الخطة تفتح على الأسبوع كله مش النهاردة بس */
 setInterval(tick, 500);
 bindReminder();
 bindStart();
