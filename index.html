@@ -1574,8 +1574,9 @@ function syncAnchor(){
     const ci = clockIdx();
     if(a.i > ci){ a.i = ci; a.d = iso; changed = true; }        /* ما يسبقش يوم الساعة */
     else if(a.i < last){
-      if(dayDone(a.i)){ a.i++; a.d = iso; changed = true; }            /* خلّص اليوم كله: اللي بعده على طول */
-      else if(new Date().getHours() >= 9 && iso > a.d){ a.i++; a.d = iso; changed = true; }  /* ما خلصش: يتقلب ٩ الصبح */
+      if(dayDone(a.i)){ a.i = Math.min(ci, a.i + 1); a.d = iso; changed = true; }   /* خلّص اليوم كله: اللي بعده على طول */
+      else if(new Date().getHours() >= 9 && a.i < ci){ a.i++; a.d = iso; changed = true; }  /* ما خلصش: يتقلب ٩ الصبح */
+      else if(a.i < ci && iso > a.d){ a.i = ci; a.d = iso; changed = true; }        /* تصحيح: اليوم المفتوح ما يسبقش يوم الساعة */
     }
   }catch(e){}
   if(changed) save();
