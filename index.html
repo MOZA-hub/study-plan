@@ -1495,7 +1495,7 @@ function withBreaks(items){
   }
   return out;
 }
-function itemsOf(di){ return withBreaks(ciscoBlock(di, addCarried(di, itemsOfBase(di)))); }
+function itemsOf(di){ return withBreaks(ciscoBlock(di, itemsOfBase(di))); }
 function renderStart(){
   const inp = document.getElementById('startTime'); if(!inp) return;
   const items = itemsOf(todayIdx());
@@ -1743,7 +1743,7 @@ function blockRealEnd(it){
 }
 function lessonBlockHtml(it){
   const list = LPLAN[it.id] || [];
-  if(!list.length) return '<div class="ltopic">خلصت دروس المادة دي كلها 👌</div>';
+  if(!list.length) return '<div class="ltopic">مفيش دروس جديدة في البلوك ده — الباقي موزّع على الأيام الجاية</div>';
   const sh = lessonShift(it, list);
   const range = list.length>1 ? ('من درس '+list[0].n+' لدرس '+list[list.length-1].n+' · '+list.length+' دروس') : ('درس '+list[0].n);
   let toneBtn = '';
@@ -1797,25 +1797,32 @@ const LPLAN = {};
    بيختفي من البلوك وبيظهر مكانه الدرس اللي بعده، فيبان كإن التعليم مش شغال. */
 let LPLAN_SIG = '';
 function buildLessonPlan(force){
-  const _sig = todayISO()+'|'+startOf()+'|'+weekNum();
+  const _sig = todayISO()+'|'+startOf()+'|'+weekNum()+'|'+Object.keys(S.done).length;
   if(!force && LPLAN_SIG === _sig && Object.keys(LPLAN).length) return;
   LPLAN_SIG = _sig;
   Object.keys(LPLAN).forEach(k=>delete LPLAN[k]);
+
+  /* امتحان كل مادة: مفيش دروس جديدة بعد اليوم اللي قبله */
+  const EXAM_BY_SUBJ = {'برمجة':'2027-01-03','ألماني':'2027-01-03','عربي':'2027-01-09',
+    'تاريخ':'2027-01-10','فلسفة':'2027-01-10','رياضيات':'2027-01-11','إنجليزي':'2027-01-12','علوم':'2027-01-13'};
+  const DAY_CAP = 270;                 /* ٤ ساعات ونص مذاكرة في اليوم، غير الدروس الحضورية */
+  const ti = todayIdx();
   const ptr = {};
   Object.keys(LESSONS).forEach(s=>{ ptr[s]=1; });
-  const ti = todayIdx();
-  const cm = curMin();
-  const carry = [];            /* {subj,n,t,missedOn} — بتتراكم ومش بتحل مكان حد */
-  const dayRows = [];
-  /* 1) خطة كل يوم زي ما هي بالحرف — من غير أي تعديل */
-  WEEK.forEach((day,di)=>{
-    const rows = [];
+
+  const fill = (it, list, a0, b0)=>{
+    const step = list.length ? (b0-a0)/list.length : 0;
+    list.forEach((x,i)=>{ x.from = Math.round(a0+i*step); x.to = Math.round(a0+(i+1)*step); });
+    LPLAN[it.id] = list;
+  };
+
+  /* ١) الأيام اللي فاتت: سيبها زي ما كانت */
+  for(let di=0; di<ti; di++){
     itemsOf(di).forEach(it=>{
-      if(it.k!=='s' || it.exam || it.range || it.carried) return;   /* المترحّل بياخد نفس دروسه */
+      if(it.k!=='s' || it.exam || it.plain) return;
       const s = it.subj; if(!LESSONS[s]) return;
       const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);
-      const picked = [];
-      let guard = 0;
+      const picked = []; let guard = 0;
       while(picked.length < cap && guard < 500){
         guard++;
         const arr = LESSONS[s]; const n = ptr[s];
@@ -1824,42 +1831,38 @@ function buildLessonPlan(force){
         if(isL(s,n)) continue;
         picked.push({t: arr[n-1], n: n});
       }
-      const a0 = mins(it.from), b0 = mins(it.to), step = picked.length ? (b0-a0)/picked.length : 0;
-      picked.forEach((x,i)=>{ x.from = Math.round(a0+i*step); x.to = Math.round(a0+(i+1)*step); });
-      LPLAN[it.id] = picked;
-      rows.push({it, picked});
+      fill(it, picked, mins(it.from), mins(it.to));
     });
-    dayRows.push(rows);
+  }
+
+  /* ٢) من النهاردة ورايح: الباقي كله يتوزّع بالحد اليومي قبل امتحان كل مادة */
+  const queue = {};
+  Object.keys(LESSONS).forEach(s=>{
+    queue[s] = [];
+    const arr = LESSONS[s];
+    for(let n = 1; n <= arr.length; n++) if(!isL(s,n)) queue[s].push({n:n, t:arr[n-1]});
   });
-  /* 2) المتأخر بيتضاف فوق خطة اليوم اللي بعده — مش بدل منها */
-  for(let di=0; di<ti; di++){
-    dayRows[di].forEach(r=>{
-      if(!S.done[r.it.id]) return;      /* البلوك نفسه مش متعلّم: بيتحل بترحيل البلوك كله */
-      const ended = true;
-      r.picked.forEach(x=>{
-        if(isL(r.it.subj, x.n)) return;
-        carry.push({subj:r.it.subj, n:x.n, t:x.t, missedOn: x.lateFrom || WEEK[di].date, minDi: (di < ti ? ti : ti + 1)});
-      });
+  for(let di=ti; di<WEEK.length; di++){
+    const date = WEEK[di].date;
+    let used = 0;
+    itemsOf(di).forEach(it=>{
+      if(it.k!=='s' || it.exam || it.plain) return;
+      const s = it.subj; if(!LESSONS[s]) return;
+      const ex = EXAM_BY_SUBJ[s];
+      if(ex && date >= ex) return;                       /* امتحانها خلاص */
+      const cap = Math.floor((mins(it.to) - mins(it.from)) / 30);
+      const picked = [];
+      while(picked.length < cap && queue[s].length && (used + 30) <= DAY_CAP){
+        const x = queue[s].shift();
+        picked.push({t:x.t, n:x.n});
+        used += 30;
+      }
+      fill(it, picked, mins(it.from), mins(it.to));
     });
   }
-  /* توزيع المتأخر: كله على اليوم المفتوح بس — الأيام الجاية تفضل خفيفة ومفيهاش ترحيل.
-     اللي يفضل ناقص لما اليوم يتقلب ٩ الصبح هو اللي يترحّل معاه لليوم اللي بعده. */
-  const left = carry.slice();
-  for(let di=ti; di<=ti && left.length; di++){
-    const rows = dayRows[di];
-    for(let k=0; k<left.length; k++){
-      const c = left[k];
-      if(di < (c.minDi || 0)) continue;
-      const row = rows.find(r=>r.it.subj === c.subj);
-      if(!row) continue;
-      const list = LPLAN[row.it.id] || (LPLAN[row.it.id] = []);
-      const lastTo = list.length ? list[list.length-1].to : mins(row.it.to);
-      const dur = 30;
-      const item = {t: c.t, n: c.n, late:true, lateFrom: c.missedOn, from: lastTo, to: lastTo + dur, carried:true};
-      list.push(item);
-      left.splice(k,1); k--;
-    }
-  }
+  /* اللي مش هيلحق قبل امتحانه */
+  window.__LEFTOVER = {};
+  Object.keys(queue).forEach(s=>{ if(queue[s].length) window.__LEFTOVER[s] = queue[s].length; });
 }
 function carriedCount(di){
   try{
