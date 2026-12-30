@@ -1735,7 +1735,7 @@ const EN_EXTRA = {
 };
 /* فيديوهات الخطة: أجزاء صغيرة على GitHub Pages، بتتحمّل مرة واحدة وتشتغل أوفلاين بعدها */
 const VID_BASE = 'https://moza-hub.github.io/moza-media/media/';
-const VID_EXTRA = { /* 'مادة': { رقم الدرس: [['اسم الجزء','مسار الملف'], ...] } */ };
+const VID_EXTRA = {"عربي":{"1":[["جزء ١","nahw/nahw-01.mp4"],["جزء ٢","nahw/nahw-02.mp4"],["جزء ٣","nahw/nahw-03.mp4"],["جزء ٤","nahw/nahw-04.mp4"],["جزء ٥","nahw/nahw-05.mp4"],["جزء ٦","nahw/nahw-06.mp4"],["جزء ٧","nahw/nahw-07.mp4"],["جزء ٨","nahw/nahw-08.mp4"],["جزء ٩","nahw/nahw-09.mp4"],["جزء ١٠","nahw/nahw-10.mp4"],["جزء ١١","nahw/nahw-11.mp4"],["جزء ١٢","nahw/nahw-12.mp4"],["جزء ١٣","nahw/nahw-13.mp4"],["جزء ١٤","nahw/nahw-14.mp4"],["جزء ١٥","nahw/nahw-15.mp4"],["جزء ١٦","nahw/nahw-16.mp4"],["جزء ١٧","nahw/nahw-17.mp4"],["جزء ١٨","nahw/nahw-18.mp4"],["جزء ١٩","nahw/nahw-19.mp4"],["جزء ٢٠","nahw/nahw-20.mp4"],["جزء ٢١","nahw/nahw-21.mp4"]]}};
 function vidChips(subj, n){
   const a = (VID_EXTRA[subj] || {})[n] || [];
   return a.map(function(x){
