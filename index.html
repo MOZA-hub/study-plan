@@ -1724,6 +1724,22 @@ function sumChip(u){
 function summaryChip(subj, n){
   return sumChip((SUMMARIES[subj] || {})[n]);
 }
+/* ملفات الإنجليزي اللي معاذ بعتها: مربوطة بأول درس في الوحدة بتاعتها */
+const EN_EXTRA = {
+  1:  [['ملخص القصة','./summaries/en-story.pdf'], ['مراجعة أكتوبر U1-2','./summaries/en-rev-oct-u1-2.pdf']],
+  11: [['مراجعة نوفمبر U3-4','./summaries/en-rev-nov-u3-4.pdf'], ['قواعد نوفمبر','./summaries/en-nov-grammar.pdf'], ['كلمات نوفمبر','./summaries/en-nov-vocab.pdf']],
+  20: [['امتحان شامل U1-4','./summaries/en-exam-u1-4.pdf']],
+  21: [['ملخص Unit 5','./summaries/en-u5.pdf']],
+  26: [['ملخص Unit 6','./summaries/en-u6.pdf']],
+  30: [['امتحان شامل U5-6','./summaries/en-exam-u5-6.pdf']]
+};
+function extraChips(subj, n){
+  if(subj !== 'إنجليزي') return '';
+  const a = EN_EXTRA[n] || [];
+  return a.map(function(x){
+    return '<a class="vchip sum" href="'+x[1]+'" target="_blank" rel="noopener" onclick="try{window.open(this.href,\'_blank\',\'noopener\');return false;}catch(e){}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.5);background:rgba(24,195,125,.12);color:var(--brand-ink);font-size:11px;text-decoration:none;margin-inline-start:6px">'+x[0]+' ↗</a>';
+  }).join('');
+}
 /* إزاحة دروس البلوك المترحّل: الدروس بتتعرض من بداية البلوك نفسه (مش بمواعيد يومها القديم) */
 function lessonShift(it, list){
   if(!it || !it.carried || !list || !list.length) return 0;
@@ -1756,7 +1772,7 @@ function lessonBlockHtml(it){
     '<div class="lessons">'+list.map(x=>{
       const on = isL(it.subj,x.n);
       return '<div class="lrow"><button type="button" class="ltick'+(on?' on':'')+'" data-l="'+it.subj+':'+x.n+'" aria-pressed="'+on+'" style="width:26px;height:26px;flex:0 0 26px;border-radius:8px">'+ic('i-check')+'</button>'+
-        '<span class="lth">'+minLabel(x.from+sh)+' – '+minLabel(x.to+sh)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+lateChip(x)+'</span></div>';
+        '<span class="lth">'+minLabel(x.from+sh)+' – '+minLabel(x.to+sh)+'</span><span class="ltx">'+x.n+'. '+x.t+videoChip(it.subj, x.n)+summaryChip(it.subj, x.n)+extraChips(it.subj, x.n)+lateChip(x)+'</span></div>';
     }).join('')+'</div>';
 }
 
@@ -2454,7 +2470,7 @@ function renderLessons(){
       html += '<div class="lerow'+(on?' done':'')+'">'+
         '<button type="button" class="ltick'+(on?' on':'')+'" data-l="'+subj+':'+x.n+'" aria-pressed="'+on+'" aria-label="علّم على الدرس">'+ic('i-check')+'</button>'+
         '<div class="lbody"><div class="ltitle">'+x.n+'. '+x.t+'</div><div class="lchips">'+
-        (sm ? sumChip(sm) : '<span class="vbtn off">ملخص قريبًا</span>')+
+        (sm ? sumChip(sm) : '<span class="vbtn off">ملخص قريبًا</span>')+extraChips(subj, x.n)+
         (v ? '<button type="button" class="vbtn" data-vs="'+subj+'" data-vn="'+x.n+'">▶ فيديو</button>'
            : '<span class="vbtn off">فيديو قريبًا</span>')+
         '</div></div></div>';
