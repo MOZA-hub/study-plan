@@ -1736,6 +1736,8 @@ const EN_EXTRA = {
 };
 /* فيديوهات الخطة: كل فيديو = مجموعة أجزاء بتشتغل ورا بعض أوتوماتيك، وبتتحفظ أوفلاين بعد أول فتح */
 const VID_BASE = 'https://moza-hub.github.io/moza-media/media/';
+/* الريبو التاني: سقف الصفحة الواحدة في GitHub Pages حوالي 1 جيجا، فالفيديوهات الجديدة بتتوزع عليه */
+const VID_BASE2 = 'https://moza-hub.github.io/moza-media2/media/';
 const VID_EXTRA = {'عربي':{1:{t:'فيديوهات النحو والتعبير',p:['nahw/nahw-01.mp4','nahw/nahw-02.mp4','nahw/nahw-03.mp4','nahw/nahw-04.mp4','nahw/nahw-05.mp4','nahw/nahw-06.mp4','nahw/nahw-07.mp4','nahw/nahw-08.mp4','nahw/nahw-09.mp4','nahw/nahw-10.mp4','nahw/nahw-11.mp4','nahw/nahw-12.mp4','nahw/nahw-13.mp4','nahw/nahw-14.mp4','nahw/nahw-15.mp4','nahw/nahw-16.mp4','nahw/nahw-17.mp4','nahw/nahw-18.mp4','nahw/nahw-19.mp4','nahw/nahw-20.mp4','nahw/nahw-21.mp4']}},'إنجليزي':{1:{t:'ملخص قصة The Old Man and the Sea',p:['story/story-01.mp4','story/story-02.mp4','story/story-03.mp4','story/story-04.mp4','story/story-05.mp4','story/story-06.mp4','story/story-07.mp4','story/story-08.mp4','story/story-09.mp4','story/story-10.mp4','story/story-11.mp4','story/story-12.mp4','story/story-13.mp4','story/story-14.mp4']},16:{t:'مراجعة نوفمبر Unit 3-4',p:['eng/eng-01.mp4','eng/eng-02.mp4','eng/eng-03.mp4','eng/eng-04.mp4','eng/eng-05.mp4','eng/eng-06.mp4','eng/eng-07.mp4','eng/eng-08.mp4','eng/eng-09.mp4','eng/eng-10.mp4','eng/eng-11.mp4','eng/eng-12.mp4','eng/eng-13.mp4','eng/eng-14.mp4','eng/eng-15.mp4','eng/eng-16.mp4','eng/eng-17.mp4','eng/eng-18.mp4','eng/eng-19.mp4']}}};
 const VID_DAY = {'2027-01-04':{t:'مراجعة الدين',p:['deen/deen-01.mp4','deen/deen-02.mp4','deen/deen-03.mp4','deen/deen-04.mp4','deen/deen-05.mp4','deen/deen-06.mp4','deen/deen-07.mp4','deen/deen-08.mp4','deen/deen-09.mp4','deen/deen-10.mp4','deen/deen-11.mp4','deen/deen-12.mp4','deen/deen-13.mp4','deen/deen-14.mp4']}};
 const AR_N='٠١٢٣٤٥٦٧٨٩';
@@ -1749,7 +1751,8 @@ function vidChips(subj, n){
 }
 let PL = {paths:[], i:0, title:''};
 async function openPlaylist(set){
-  PL = {paths: set.p.map(function(x){ return VID_BASE + x; }), i:0, title: set.t};
+  const base = set.b === 2 ? VID_BASE2 : VID_BASE;
+  PL = {paths: set.p.map(function(x){ return base + x; }), i:0, title: set.t};
   const ov = document.getElementById('vidOv'), vid = document.getElementById('vidMedia'), fr = document.getElementById('vidFrame');
   if(!ov || !vid) return;
   fr.style.display = 'none'; vid.style.display = 'block';
