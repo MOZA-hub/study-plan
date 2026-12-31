@@ -890,6 +890,7 @@ body{padding-bottom:0}
       </div>
       <div class="tctrl">
         <div class="field"><label>بتذاكر إيه؟</label><div class="seg" id="tSubjSeg"></div></div>
+        <div class="field"><label>المرحلة</label><div class="seg" id="tStageSeg"></div></div>
         <div class="field"><label>المدة</label><div class="seg" id="tLenSeg"></div></div>
         <div class="formula" id="formulaBox"></div>
         <div class="tbtns">
@@ -992,7 +993,7 @@ body{padding-bottom:0}
       <a class="x" id="vidOpen" href="#" target="_blank" rel="noopener" title="افتح في تاب جديد">&#8599;</a>
       <button type="button" class="x" id="vidClose" title="قفل">&#10005;</button>
     </div>
-    <div class="vidframe"><iframe id="vidFrame" src="about:blank" title="فيديو الدرس" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+    <div class="vidframe"><iframe id="vidFrame" src="about:blank" title="فيديو الدرس" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe><video id="vidMedia" controls playsinline preload="metadata" style="display:none;width:100%;max-height:70vh;background:#000"></video></div>
     <div class="vidft"><span>الفيديو بيشتغل جوه الخطة — محتاج نت.</span><span>الملخصات بتفتح أوفلاين بعد أول فتح.</span></div>
   </div>
 </div>
@@ -1733,44 +1734,53 @@ const EN_EXTRA = {
   26: [['ملخص Unit 6','./summaries/en-u6.pdf']],
   30: [['امتحان شامل U5-6','./summaries/en-exam-u5-6.pdf']]
 };
-/* فيديوهات الخطة: أجزاء صغيرة على GitHub Pages، بتتحمّل مرة واحدة وتشتغل أوفلاين بعدها */
+/* فيديوهات الخطة: كل فيديو = مجموعة أجزاء بتشتغل ورا بعض أوتوماتيك، وبتتحفظ أوفلاين بعد أول فتح */
 const VID_BASE = 'https://moza-hub.github.io/moza-media/media/';
-const VID_EXTRA = {"عربي":{"1":[["جزء ١","nahw/nahw-01.mp4"],["جزء ٢","nahw/nahw-02.mp4"],["جزء ٣","nahw/nahw-03.mp4"],["جزء ٤","nahw/nahw-04.mp4"],["جزء ٥","nahw/nahw-05.mp4"],["جزء ٦","nahw/nahw-06.mp4"],["جزء ٧","nahw/nahw-07.mp4"],["جزء ٨","nahw/nahw-08.mp4"],["جزء ٩","nahw/nahw-09.mp4"],["جزء ١٠","nahw/nahw-10.mp4"],["جزء ١١","nahw/nahw-11.mp4"],["جزء ١٢","nahw/nahw-12.mp4"],["جزء ١٣","nahw/nahw-13.mp4"],["جزء ١٤","nahw/nahw-14.mp4"],["جزء ١٥","nahw/nahw-15.mp4"],["جزء ١٦","nahw/nahw-16.mp4"],["جزء ١٧","nahw/nahw-17.mp4"],["جزء ١٨","nahw/nahw-18.mp4"],["جزء ١٩","nahw/nahw-19.mp4"],["جزء ٢٠","nahw/nahw-20.mp4"],["جزء ٢١","nahw/nahw-21.mp4"]]},"إنجليزي":{"16":[["مراجعة نوفمبر Unit 3-4 — جزء ١","eng/eng-01.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٢","eng/eng-02.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٣","eng/eng-03.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٤","eng/eng-04.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٥","eng/eng-05.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٦","eng/eng-06.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٧","eng/eng-07.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٨","eng/eng-08.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ٩","eng/eng-09.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٠","eng/eng-10.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١١","eng/eng-11.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٢","eng/eng-12.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٣","eng/eng-13.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٤","eng/eng-14.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٥","eng/eng-15.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٦","eng/eng-16.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٧","eng/eng-17.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٨","eng/eng-18.mp4"],["مراجعة نوفمبر Unit 3-4 — جزء ١٩","eng/eng-19.mp4"]]}};
-const VID_DAY = {"2027-01-04":[["جزء ١","deen/deen-01.mp4"],["جزء ٢","deen/deen-02.mp4"],["جزء ٣","deen/deen-03.mp4"],["جزء ٤","deen/deen-04.mp4"],["جزء ٥","deen/deen-05.mp4"],["جزء ٦","deen/deen-06.mp4"],["جزء ٧","deen/deen-07.mp4"],["جزء ٨","deen/deen-08.mp4"],["جزء ٩","deen/deen-09.mp4"],["جزء ١٠","deen/deen-10.mp4"],["جزء ١١","deen/deen-11.mp4"],["جزء ١٢","deen/deen-12.mp4"],["جزء ١٣","deen/deen-13.mp4"],["جزء ١٤","deen/deen-14.mp4"]]};
-function partBtns(a){
-  return a.map(function(x){
-    return '<button type="button" class="vbtn" data-part="'+VID_BASE+x[1]+'" data-pt="'+x[0]+'">▶ '+x[0]+'</button>';
-  }).join('');
+const VID_EXTRA = {'عربي':{1:{t:'فيديوهات النحو والتعبير',p:['nahw/nahw-01.mp4','nahw/nahw-02.mp4','nahw/nahw-03.mp4','nahw/nahw-04.mp4','nahw/nahw-05.mp4','nahw/nahw-06.mp4','nahw/nahw-07.mp4','nahw/nahw-08.mp4','nahw/nahw-09.mp4','nahw/nahw-10.mp4','nahw/nahw-11.mp4','nahw/nahw-12.mp4','nahw/nahw-13.mp4','nahw/nahw-14.mp4','nahw/nahw-15.mp4','nahw/nahw-16.mp4','nahw/nahw-17.mp4','nahw/nahw-18.mp4','nahw/nahw-19.mp4','nahw/nahw-20.mp4','nahw/nahw-21.mp4']}},'إنجليزي':{16:{t:'مراجعة نوفمبر Unit 3-4',p:['eng/eng-01.mp4','eng/eng-02.mp4','eng/eng-03.mp4','eng/eng-04.mp4','eng/eng-05.mp4','eng/eng-06.mp4','eng/eng-07.mp4','eng/eng-08.mp4','eng/eng-09.mp4','eng/eng-10.mp4','eng/eng-11.mp4','eng/eng-12.mp4','eng/eng-13.mp4','eng/eng-14.mp4','eng/eng-15.mp4','eng/eng-16.mp4','eng/eng-17.mp4','eng/eng-18.mp4','eng/eng-19.mp4']}}};
+const VID_DAY = {'2027-01-04':{t:'مراجعة الدين',p:['deen/deen-01.mp4','deen/deen-02.mp4','deen/deen-03.mp4','deen/deen-04.mp4','deen/deen-05.mp4','deen/deen-06.mp4','deen/deen-07.mp4','deen/deen-08.mp4','deen/deen-09.mp4','deen/deen-10.mp4','deen/deen-11.mp4','deen/deen-12.mp4','deen/deen-13.mp4','deen/deen-14.mp4']}};
+const AR_N='٠١٢٣٤٥٦٧٨٩';
+function arNum(n){ return String(n).split('').map(function(c){ return AR_N[+c]; }).join(''); }
+function vidSetChip(set, id, label){
+  return '<button type="button" class="vbtn" data-set="'+id+'">▶ '+(label||set.t)+' · '+set.p.length+' جزء</button>';
 }
 function vidChips(subj, n){
-  const a = (VID_EXTRA[subj] || {})[n] || [];
-  if(!a.length) return '';
-  if(a.length <= 4) return partBtns(a);
-  return '<details class="vidbox"><summary>▶ فيديوهات الدرس · '+a.length+' جزء</summary><div class="vidlist">'+partBtns(a)+'</div></details>';
+  const s = (VID_EXTRA[subj] || {})[n];
+  return s ? vidSetChip(s, subj+':'+n) : '';
 }
-async function openPart(url, title){
-  const ov = document.getElementById('vidOv'), fr = document.getElementById('vidFrame');
-  if(!ov || !fr) return;
-  document.getElementById('vidTitle').textContent = title || 'فيديو';
+let PL = {paths:[], i:0, title:''};
+async function openPlaylist(set){
+  PL = {paths: set.p.map(function(x){ return VID_BASE + x; }), i:0, title: set.t};
+  const ov = document.getElementById('vidOv'), vid = document.getElementById('vidMedia'), fr = document.getElementById('vidFrame');
+  if(!ov || !vid) return;
+  fr.style.display = 'none'; vid.style.display = 'block';
+  ov.hidden = false; document.body.style.overflow = 'hidden';
+  playPart(0);
+}
+async function playPart(i){
+  const vid = document.getElementById('vidMedia');
+  if(!vid) return;
+  if(i >= PL.paths.length){ document.getElementById('vidTitle').textContent = PL.title + ' — خلص'; return; }
+  PL.i = i;
+  document.getElementById('vidTitle').textContent = PL.title + ' — جزء ' + arNum(i+1) + ' من ' + arNum(PL.paths.length);
+  const url = PL.paths[i];
   document.getElementById('vidOpen').href = url;
-  fr.src = 'about:blank';
-  ov.hidden = false;
-  document.body.style.overflow = 'hidden';
+  let src = url;
   try{
     const c = await caches.open('plan-media');
     let hit = await c.match(url);
     if(!hit){
-      const r = await fetch(url, {mode: 'cors'});
+      const r = await fetch(url, {mode:'cors'});
       if(r && r.ok){ await c.put(url, r.clone()); hit = r; }
     }
-    if(hit){
-      const b = await hit.blob();
-      fr.src = URL.createObjectURL(b);
-      return;
-    }
+    if(hit){ const b = await hit.blob(); src = URL.createObjectURL(b); }
   }catch(e){}
-  fr.src = url;   /* لو الكاش مش متاح، نشغله من النت */
+  vid.src = src;
+  try{ await vid.play(); }catch(e){}
 }
+document.addEventListener('DOMContentLoaded', function(){
+  const vid = document.getElementById('vidMedia');
+  if(vid) vid.addEventListener('ended', function(){ playPart(PL.i + 1); });
+});
 function extraChips(subj, n){
   if(subj !== 'إنجليزي') return '';
   const a = EN_EXTRA[n] || [];
@@ -1930,6 +1940,21 @@ function carriedCount(di){
   }catch(e){ return 0; }
 }
 /* ---------- عناصر اليوم ---------- */
+function stageSplit(it){
+  const a = mins(it.from), b = blockRealEnd(it), total = b - a;
+  if(total < 20) return null;
+  let ex = Math.round(total * 0.6 / 5) * 5;
+  if(ex < 10) ex = 10;
+  if(ex > total - 10) ex = total - 10;
+  return {a:a, m:a+ex, b:b, ex:ex, sol:total-ex};
+}
+function stageLine(it){
+  const s = stageSplit(it);
+  if(!s) return '';
+  return '<div class="stages" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+
+    '<span class="stg" style="font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(24,195,125,.45);background:rgba(24,195,125,.10)"><b>شرح</b> '+minLabel(s.a)+' – '+minLabel(s.m)+' · '+s.ex+' د</span>'+
+    '<span class="stg" style="font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(120,160,255,.45);background:rgba(120,160,255,.10)"><b>حل</b> '+minLabel(s.m)+' – '+minLabel(s.b)+' · '+s.sol+' د</span></div>';
+}
 function itemNode(it){
   if(it.k==='b'){
     const d = el('div','planline brk');
@@ -1946,7 +1971,7 @@ function itemNode(it){
     '<div class="lbody">'+
       '<div class="lname">'+it.subj+'<span class="ltag">'+tag+'</span></div>'+
       ((it.k==='s' && !it.exam && !it.plain && LESSONS[it.subj]) ? lessonBlockHtml(it) : '<div class="ltopic">'+(it.range || it.what)+sumChip(it.sum)+'</div>')+
-      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(blockRealEnd(it))+' · '+(blockRealEnd(it)-mins(it.from))+' دقيقة'+(it.late && it.lateFrom ? ' · '+lateChip({late:true, lateFrom:it.lateFrom}) : '')+'</div>'+
+      '<div class="ltime">'+minLabel(mins(it.from))+' – '+minLabel(blockRealEnd(it))+' · '+(blockRealEnd(it)-mins(it.from))+' دقيقة'+(it.late && it.lateFrom ? ' · '+lateChip({late:true, lateFrom:it.lateFrom}) : '')+'</div>'+(it.k==='s' ? stageLine(it) : '')+
       (it.link ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link+'" target="_blank" rel="noopener">افتح ↗</a>'
         + (it.link2 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link2+'" target="_blank" rel="noopener">القصة ↗</a>' : '')
         + (it.link3 ? '<a class="ltag" style="text-decoration:none;display:inline-block;margin-top:6px;margin-right:6px;border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand-ink)" href="'+it.link3+'" target="_blank" rel="noopener">الامتحان ↗</a>' : '')
@@ -1964,7 +1989,7 @@ function fillList(box, di){
   const dayParts = (typeof VID_DAY !== 'undefined' && VID_DAY[WEEK[di].date]) || [];
   if(dayParts.length){
     const c = el('div','planline daymedia');
-    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + partBtns(dayParts);
+    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + vidSetChip(dayParts, 'day:'+WEEK[di].date);
     box.appendChild(c);
   }
   itemsOf(di).forEach(it=> box.appendChild(itemNode(it)));
@@ -1996,6 +2021,7 @@ function renderToday(){
   }
   const t = dayTicks(ti), tot = studyOf(ti).length;
   $('#todayHint').textContent = (t===0 ? 'لسه ما بدأتش' : t===tot ? 'خلصت يوم '+WEEK[ti].name+' كله' : t+' من '+tot+' خلصوا');
+  renderStage();
   const seg = $('#tSubjSeg'); if(!seg) return;
   seg.innerHTML = '';
   const items = studyOf(ti);
@@ -2233,7 +2259,8 @@ window.addEventListener('unhandledrejection', function(e){
 /* ---------- التايمر ---------- */
 const LENS = [15,25,45,50,60,90,120];
 const breakFor = m => clamp(Math.round(m*0.2),3,20);
-let T = { mode:'study', running:false, endsAt:0, remain:S.len*60000, studyMin:S.len, brkMs:breakFor(S.len)*60000 };
+let T = { mode:'study', running:false, endsAt:0, remain:S.len*60000, studyMin:S.len, brkMs:breakFor(S.len)*60000, stage:'شرح' };
+if(S.timer && S.timer.stage) T.stage = S.timer.stage;
 if(S.timer && S.timer.mode){
   T.mode = S.timer.mode; T.studyMin = S.timer.studyMin || S.len;
   T.brkMs = S.timer.brkMs || breakFor(T.studyMin)*60000;
@@ -2246,7 +2273,7 @@ if(S.timer && S.timer.mode){
     saveTimer();
   }
 }
-function saveTimer(){ S.timer = Object.assign({}, S.timer, {mode:T.mode, running:T.running, endsAt:T.endsAt, remain:T.remain, studyMin:T.studyMin, brkMs:T.brkMs}); save(); }
+function saveTimer(){ S.timer = Object.assign({}, S.timer, {mode:T.mode, running:T.running, endsAt:T.endsAt, remain:T.remain, studyMin:T.studyMin, brkMs:T.brkMs, stage:T.stage}); save(); }
 function duration(){ return T.mode==='study' ? T.studyMin*60000 : T.brkMs; }
 function mmss(ms){ ms=Math.max(0,ms); const t=Math.round(ms/1000); return pad(Math.floor(t/60))+':'+pad(t%60); }
 function beep(){
@@ -2341,13 +2368,13 @@ function updateTimerUI(){
   const tTime = $('#tTime'), fTime = $('#fTime');
   if(tTime && tTime.textContent !== tt) tTime.textContent = tt;
   if(fTime && fTime.textContent !== tt) fTime.textContent = tt;
-  const lab = T.mode==='study' ? 'وقت المذاكرة' : 'وقت البريك';
+  const lab = T.mode==='study' ? ('وقت ' + (T.stage||'المذاكرة')) : 'وقت البريك';
   const tLabel = $('#tLabel'), fLabel = $('#fLabel');
   if(tLabel && tLabel.textContent !== lab) tLabel.textContent = lab;
   if(fLabel && fLabel.textContent !== lab) fLabel.textContent = lab;
   const st = $('#tState');
   if(st){
-    st.textContent = T.mode==='study' ? (T.running ? 'شغال' : (left >= d-600 ? 'جاهز' : 'متوقف'))
+    st.textContent = T.mode==='study' ? ((T.stage||'شرح') + ' · ' + (T.running ? 'شغال' : (left >= d-600 ? 'جاهز' : 'متوقف')))
                                       : (T.running ? 'بريك' : 'بريك متوقف');
     st.style.color = T.mode==='study' ? 'var(--brand-ink)' : 'var(--ok)';
   }
@@ -2361,6 +2388,18 @@ function updateTimerUI(){
   if(fs) fs.textContent = it ? (it.subj + ' · ' + it.part + ' · ' + minLabel(mins(it.from))) : 'اختار مادة من التايمر';
   document.title = TITLE_ALERT ? TITLE_ALERT : (T.running ? (mmss(left)+' · '+(T.mode==='study'?'مذاكرة':'بريك')) : PAGE_TITLE);
   const tn = document.querySelector('#nav .navbtn[data-go="timer"]'); if(tn) tn.classList.toggle('run', T.running);
+}
+function renderStage(){
+  const box = document.getElementById('tStageSeg'); if(!box) return;
+  box.innerHTML = '';
+  ['شرح','حل'].forEach(function(s){
+    const b = el('button', (T.stage===s?'on':''), s);
+    b.addEventListener('click', function(){
+      if(T.running) return toast('وقف التايمر الأول');
+      T.stage = s; saveTimer(); renderStage(); updateTimerUI();
+    });
+    box.appendChild(b);
+  });
 }
 function renderFormula(){
   const b = breakFor(T.studyMin), longB = Math.min(30, b*2);
@@ -2542,13 +2581,22 @@ function closeVid(){
   if(!ov || ov.hidden) return;
   ov.hidden = true;
   document.getElementById('vidFrame').src = 'about:blank';
+  const vm = document.getElementById('vidMedia');
+  if(vm){ try{ vm.pause(); }catch(e){} vm.removeAttribute('src'); vm.style.display = 'none'; }
+  const fr2 = document.getElementById('vidFrame'); if(fr2) fr2.style.display = '';
   document.body.style.overflow = '';
 }
 document.addEventListener('click', function(e){
   const v = e.target.closest ? e.target.closest('[data-vs]') : null;
   if(v){ e.preventDefault(); openVid(v.getAttribute('data-vs'), Number(v.getAttribute('data-vn'))); return; }
-  const pt = e.target.closest ? e.target.closest('[data-part]') : null;
-  if(pt){ e.preventDefault(); openPart(pt.getAttribute('data-part'), pt.getAttribute('data-pt')); return; }
+  const st = e.target.closest ? e.target.closest('[data-set]') : null;
+  if(st){
+    e.preventDefault();
+    const k = st.getAttribute('data-set');
+    if(k.indexOf('day:') === 0){ const d = VID_DAY[k.slice(4)]; if(d) openPlaylist(d); }
+    else { const q = k.split(':'); const s = (VID_EXTRA[q[0]]||{})[q[1]]; if(s) openPlaylist(s); }
+    return;
+  }
   const f = e.target.closest ? e.target.closest('[data-lf]') : null;
   if(f){ LES.subj = f.getAttribute('data-lf'); renderLessons(); return; }
   if(e.target.id === 'vidClose'){ closeVid(); return; }
