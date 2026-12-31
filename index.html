@@ -2576,6 +2576,18 @@ function renderLesFilters(){
   });
   box.innerHTML = h;
 }
+function deenCard(){
+  const s = (typeof VID_DAY !== 'undefined') && VID_DAY['2027-01-04'];
+  if(!s) return '';
+  return '<div class="lescard" style="--c:var(--brand)">'+
+    '<div class="lesh"><span class="nm">'+ic('i-book')+'دين</span>'+
+    '<span class="cnt">التربية الدينية</span><span class="ln"></span></div>'+
+    '<div class="lerow"><div class="lbody"><div class="ltitle">مراجعة الدين — فيديو كامل</div>'+
+    '<div class="lchips">'+vidSetChip(s, 'day:2027-01-04')+'</div></div></div>'+
+    '<div class="lerow"><div class="lbody"><div class="ltitle">امتحان التربية الدينية</div>'+
+    '<div class="lchips"><span class="vbtn off">٤ يناير · ٨–٩:٣٠</span></div></div></div>'+
+  '</div>';
+}
 function renderLessons(){
   const box = document.getElementById('lesList');
   if(!box) return;
@@ -2585,6 +2597,7 @@ function renderLessons(){
   const nqq = q ? vnorm(q) : '';
   let html = '', shown = 0;
   if(!q && (LES.subj === 'all' || LES.subj === FINAL_REVIEWS.subj)) html += finalReviewsCard();
+  if(LES.subj === 'all' && (!q || vnorm('دين').indexOf(nqq) >= 0)) html += deenCard();
   lesSubjects().forEach(subj=>{
     if(LES.subj !== 'all' && LES.subj !== subj) return;
     const arr = LESSONS[subj] || [];
