@@ -994,7 +994,7 @@ body{padding-bottom:0}
       <button type="button" class="x" id="vidClose" title="قفل">&#10005;</button>
     </div>
     <div class="vidframe"><iframe id="vidFrame" src="about:blank" title="فيديو الدرس" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe><video id="vidMedia" controls playsinline preload="metadata" style="display:none;width:100%;max-height:70vh;background:#000"></video></div>
-    <div class="vidft"><span>الفيديو بيشتغل جوه الخطة — محتاج نت.</span><span>الملخصات بتفتح أوفلاين بعد أول فتح.</span></div>
+    <div class="vidft"><span id="vidOff">—</span><span>الملخصات بتفتح أوفلاين بعد أول فتح.</span></div>
   </div>
 </div>
 
@@ -1762,6 +1762,12 @@ async function openPlaylist(set){
   ov.hidden = false; document.body.style.overflow = 'hidden';
   playPart(0);
 }
+function offTag(msg, ok){
+  const el = document.getElementById('vidOff');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.color = ok ? '#4ef0a0' : '#f0c24e';
+}
 async function playPart(i){
   const vid = document.getElementById('vidMedia');
   if(!vid) return;
@@ -1770,18 +1776,30 @@ async function playPart(i){
   document.getElementById('vidTitle').textContent = PL.title + ' — جزء ' + arNum(i+1) + ' من ' + arNum(PL.paths.length);
   const url = PL.paths[i];
   document.getElementById('vidOpen').href = url;
-  let src = url;
-  try{
-    const c = await caches.open('plan-media');
-    let hit = await c.match(url);
-    if(!hit){
-      const r = await fetch(url, {mode:'cors'});
-      if(r && r.ok){ await c.put(url, r.clone()); hit = r; }
-    }
-    if(hit){ const b = await hit.blob(); src = URL.createObjectURL(b); }
-  }catch(e){}
-  vid.src = src;
+  let c = null;
+  try{ c = await caches.open('plan-media'); }catch(e){}
+  let hit = null;
+  if(c){ try{ hit = await c.match(url); }catch(e){} }
+  if(hit){
+    try{
+      const b = await hit.blob();
+      vid.src = URL.createObjectURL(b);
+      offTag('محفوظ على الجهاز ✓', true);
+      try{ await vid.play(); }catch(e){}
+      return;
+    }catch(e){}
+  }
+  /* مش متخزن: نشغّله من النت فورًا ونخزّنه في الخلفية */
+  vid.src = url;
   try{ await vid.play(); }catch(e){}
+  offTag('بيتحفظ على الجهاز…', false);
+  if(c){
+    fetch(url, {mode:'cors'}).then(function(r){
+      if(r && r.ok) return c.put(url, r.clone());
+      throw new Error('bad response');
+    }).then(function(){ offTag('محفوظ على الجهاز ✓', true); })
+      .catch(function(){ offTag('مش اتحفظ — المساحة أو النت مش كفاية', false); });
+  }
 }
 document.addEventListener('DOMContentLoaded', function(){
   const vid = document.getElementById('vidMedia');
