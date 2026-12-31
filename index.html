@@ -2051,10 +2051,11 @@ function itemNode(it){
 }
 function fillList(box, di){
   box.innerHTML = '';
-  const dayParts = (typeof VID_DAY !== 'undefined' && VID_DAY[WEEK[di].date]) || [];
-  if(dayParts.length){
+  /* VID_DAY بقى كائن مجموعة (t/b/p) مش مصفوفة أجزاء — الفحص القديم على .length كان بيخلي الشيب مايظهرش */
+  const daySet = (typeof VID_DAY !== 'undefined') ? VID_DAY[WEEK[di].date] : null;
+  if(daySet && daySet.p && daySet.p.length){
     const c = el('div','planline daymedia');
-    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + vidSetChip(dayParts, 'day:'+WEEK[di].date);
+    c.innerHTML = '<span class="lt">فيديوهات المادة</span>' + vidSetChip(daySet, 'day:'+WEEK[di].date);
     box.appendChild(c);
   }
   itemsOf(di).forEach(it=> box.appendChild(itemNode(it)));
