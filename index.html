@@ -990,6 +990,7 @@ body{padding-bottom:0}
   <div class="vidbox" role="dialog" aria-modal="true" aria-label="مشغل فيديو الدرس">
     <div class="vidhd">
       <span class="t" id="vidTitle">فيديو الدرس</span>
+      <button type="button" class="x" id="vidSave" title="حفظ كل الأجزاء على الجهاز" style="width:auto;padding:0 10px;font-size:11px;font-family:inherit">حفظ الكل</button>
       <a class="x" id="vidOpen" href="#" target="_blank" rel="noopener" title="افتح في تاب جديد">&#8599;</a>
       <button type="button" class="x" id="vidClose" title="قفل">&#10005;</button>
     </div>
@@ -1801,6 +1802,33 @@ async function playPart(i){
       .catch(function(){ offTag('مش اتحفظ — المساحة أو النت مش كفاية', false); });
   }
 }
+async function saveAllParts(){
+  const btn = document.getElementById('vidSave');
+  if(!btn || !PL.paths.length) return;
+  let c = null;
+  try{ c = await caches.open('plan-media'); }catch(e){}
+  if(!c){ btn.textContent = 'مش قادر يحفظ'; return; }
+  let done = 0, failed = 0;
+  for(let k = 0; k < PL.paths.length; k++){
+    const url = PL.paths[k];
+    let hit = null;
+    try{ hit = await c.match(url); }catch(e){}
+    if(!hit){
+      try{
+        const r = await fetch(url, {mode:'cors'});
+        if(r && r.ok) await c.put(url, r.clone()); else failed++;
+      }catch(e){ failed++; }
+    }
+    done++;
+    btn.textContent = 'بيتحفظ ' + arNum(done) + '/' + arNum(PL.paths.length);
+  }
+  btn.textContent = failed ? ('خلص، ' + arNum(failed) + ' جزء فشل') : 'محفوظ كله ✓';
+  offTag(failed ? 'فيه أجزاء مش اتحفظت' : 'كل الأجزاء محفوظة على الجهاز ✓', !failed);
+}
+document.addEventListener('DOMContentLoaded', function(){
+  const sv = document.getElementById('vidSave');
+  if(sv) sv.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); saveAllParts(); });
+});
 document.addEventListener('DOMContentLoaded', function(){
   const vid = document.getElementById('vidMedia');
   if(vid) vid.addEventListener('ended', function(){ playPart(PL.i + 1); });
