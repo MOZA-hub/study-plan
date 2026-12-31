@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v92';
+const VERSION = 'sp-v93';
 /* صفحة تنبيه بسيطة لو الملخص مفتحش أوفلاين قبل كده */
 const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -70,7 +70,8 @@ self.addEventListener('activate', e => {
     } catch (err) { ok = false; }
     if (ok) {
       const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
+      // plan-media فيها الفيديوهات المحفوظة على الجهاز: تفضل زي ما هي مهما اتحدّثت النسخة
+      await Promise.all(keys.filter(k => k !== VERSION && k !== 'plan-media').map(k => caches.delete(k)));
     }
     await self.clients.claim();
   })());
