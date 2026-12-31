@@ -1761,6 +1761,9 @@ async function openPlaylist(set){
   if(!ov || !vid) return;
   fr.style.display = 'none'; vid.style.display = 'block';
   ov.hidden = false; document.body.style.overflow = 'hidden';
+  /* نشغّل أول جزء في نفس لحظة الضغط بالظبط (قبل أي انتظار) — المتصفح بيسمح بالتشغيل
+     بس لو الطلب جوه نفس اللمسة، فأي await قبل التشغيل بيخلي الفيديو واقف مستني دوسة تانية */
+  try{ vid.src = PL.paths[0]; const pr = vid.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
   playPart(0);
 }
 function offTag(msg, ok){
@@ -1791,7 +1794,7 @@ async function playPart(i){
     }catch(e){}
   }
   /* مش متخزن: نشغّله من النت فورًا ونخزّنه في الخلفية */
-  vid.src = url;
+  if(vid.src !== url) vid.src = url;
   try{ await vid.play(); }catch(e){}
   offTag('بيتحفظ على الجهاز…', false);
   if(c){
