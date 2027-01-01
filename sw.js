@@ -1,5 +1,5 @@
 /* خطة المذاكرة - service worker */
-const VERSION = 'sp-v98';
+const VERSION = 'sp-v99';
 /* صفحة تنبيه بسيطة لو الملخص مفتحش أوفلاين قبل كده */
 const NOT_CACHED_HTML = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
