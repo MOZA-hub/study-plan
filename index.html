@@ -1539,7 +1539,10 @@ function withBreaks(items){
   }
   return out;
 }
-function itemsOf(di){ return withBreaks(ciscoBlock(di, itemsOfBase(di))); }
+function itemsOf(di){
+  /* ترتيب زمني نهائي: بلوكات المراجعة وسيسكو بتتضاف في الآخر فكانت بتطلع مش بالترتيب */
+  return withBreaks(ciscoBlock(di, itemsOfBase(di))).slice().sort((a,b)=>mins(a.from)-mins(b.from));
+}
 function renderStart(){
   const inp = document.getElementById('startTime'); if(!inp) return;
   const items = itemsOf(todayIdx());
