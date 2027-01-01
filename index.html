@@ -1408,6 +1408,43 @@ function shiftDay(items){
   return out.slice().sort((x,y)=> HMIN(x.from) - HMIN(y.from));
 }
 let SHIFTED = {}, SHIFT_SIG = null;
+/* بلوكات مراجعة اليوم (PHASE1B) كانت بمواعيد ثابتة فبتركب فوق بلوكات المذاكرة.
+   دي بتحطّها في الفراغات الحقيقية في اليوم، ولو مفيش فراغ تكفّي تروح بعد آخر بلوك. */
+function placeReviews(base, blocks, date){
+  if(!blocks || !blocks.length) return [];
+  const busy = base.map(x=>[mins(x.from), mins(x.to)]);
+  try{
+    if((CISCO_DATES||[]).indexOf(date) >= 0){
+      const core = base.filter(x=>(x.k==='s' || x.k==='l'));
+      if(core.length){
+        const end = Math.max.apply(null, core.map(x=>mins(x.to)));
+        busy.push([end, end+30]);
+      }
+    }
+  }catch(e){}
+  busy.sort((a,b)=>a[0]-b[0]);
+  const merged = [];
+  busy.forEach(iv=>{
+    const last = merged[merged.length-1];
+    if(last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]);
+    else merged.push([iv[0], iv[1]]);
+  });
+  const gaps = [];
+  for(let i=0;i<merged.length-1;i++){
+    if(merged[i+1][0] - merged[i][1] >= 45) gaps.push([merged[i][1]+15, merged[i+1][0]]);
+  }
+  let lastEnd = merged.length ? merged[merged.length-1][1] : 0;
+  return blocks.map(b=>{
+    const dur = mins(b.to) - mins(b.from);
+    let slot = null;
+    for(let g=0; g<gaps.length; g++){
+      const gp = gaps[g];
+      if(gp[1] - gp[0] >= dur){ slot = [gp[0], gp[0]+dur]; gaps[g] = [gp[0]+dur+15, gp[1]]; break; }
+    }
+    if(!slot){ lastEnd += 15; slot = [lastEnd, lastEnd+dur]; lastEnd += dur; }
+    return Object.assign({}, b, {from:HHMM(slot[0]), to:HHMM(slot[1])});
+  });
+}
 function itemsOfBase(di){
   const i = clamp(di,0,WEEK.length-1);
   try{
@@ -1419,7 +1456,7 @@ function itemsOfBase(di){
   if(!SHIFTED[i]) SHIFTED[i] = shiftDay(WEEK[i].items);
   try{
     const ex = (typeof phase1Extra === 'function') ? phase1Extra(WEEK[i].date) : null;
-    if(ex && ex.length && !SHIFTED[i].some(x=>x.p2)) return SHIFTED[i].concat(ex);
+    if(ex && ex.length && !SHIFTED[i].some(x=>x.p2)) return SHIFTED[i].concat(placeReviews(SHIFTED[i], ex, WEEK[i].date));
   }catch(e){}
   return SHIFTED[i];
 }
@@ -1429,7 +1466,7 @@ const CISCO_DATES = ['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-0
 function ciscoBlock(di, items){
   const date = WEEK[clamp(di,0,WEEK.length-1)].date;
   if(CISCO_DATES.indexOf(date) < 0) return items;
-  const studies = items.filter(x=>x.k==='s' || x.k==='l');
+  const studies = items.filter(x=>(x.k==='s' || x.k==='l') && !x.p2);
   const src = studies.length ? studies : items;
   if(!src.length) return items;
   const end = Math.max.apply(null, src.map(x=>HMIN(x.to)));
